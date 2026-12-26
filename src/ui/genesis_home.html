@@ -1,0 +1,1216 @@
+<!--
+  origin: winner234/genesis_home.html · washed per OS-2026-12-23-01 §8
+  wash notes: comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赢家创世台 · 把家数字化</title>
+<style>
+  :root {
+    --axis: min(1280px, 100% - 48px); /* 内容主轴：全页图片网格左右边缘统一钉在轴上 */
+    --emerald: #10b981;
+    --emerald-bright: #34d399;
+    --emerald-deep: #059669;
+    --ink: #1a2e28;
+    --ink-soft: #4b6359;
+    --paper: #f7f5f0;
+    --paper-warm: #efece4;
+    --dark: #0d1f19;
+    --dark-soft: #143026;
+    --line: #dde5df;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ===== 导航 ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 5vw;
+    background: rgba(13, 31, 25, .82);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    will-change: backdrop-filter;
+    border-bottom: 1px solid rgba(52, 211, 153, .18);
+  }
+  .logo {
+    font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #fff;
+  }
+  .logo b { color: var(--emerald-bright); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a {
+    color: rgba(255,255,255,.78); font-size: 14px; transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--emerald-bright); }
+  .btn {
+    display: inline-block; padding: 10px 26px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all .25s;
+    border: none;
+  }
+  .btn-emerald {
+    background: linear-gradient(135deg, var(--emerald), var(--emerald-deep));
+    color: #fff; box-shadow: 0 4px 18px rgba(16,185,129,.35);
+  }
+  .btn-emerald:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(16,185,129,.5); }
+  .btn-ghost {
+    background: transparent; color: #fff;
+    border: 1px solid rgba(255,255,255,.45);
+  }
+  .btn-ghost:hover { border-color: var(--emerald-bright); color: var(--emerald-bright); }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url("_work/genesis_assets/hero_home.jpg") center/cover no-repeat;
+    animation: heroDrift 26s ease-in-out infinite alternate;
+  }
+  @keyframes heroDrift {
+    from { transform: scale(1); }
+    to { transform: scale(1.08) translateX(-1.5%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero-bg { animation: none; } }
+  .hero-mask {
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg,
+      rgba(10,26,20,.88) 0%, rgba(10,26,20,.62) 45%, rgba(10,26,20,.18) 100%);
+  }
+  .hero-inner {
+    position: relative; z-index: 2; padding: 120px 5vw 80px; max-width: 820px;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 999px; margin-bottom: 26px;
+    border: 1px solid rgba(52,211,153,.5); color: var(--emerald-bright);
+    font-size: 13px; letter-spacing: 3px;
+  }
+  .hero-tag::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--emerald-bright);
+    box-shadow: 0 0 10px var(--emerald-bright);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .hero h1 {
+    font-size: clamp(30px, 5.6vw, 64px); color: #fff;
+    line-height: 1.25; font-weight: 800; letter-spacing: 2px;
+  }
+  @media (min-width: 768px) {
+    /* 核心宣传语一行定版：桌面端不换行 */
+    .hero h1 { white-space: nowrap; font-size: clamp(34px, 4.4vw, 55px); }
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(120deg, var(--emerald-bright), #a7f3d0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p {
+    margin: 24px 0 40px; color: rgba(255,255,255,.82);
+    font-size: clamp(15px, 1.4vw, 18px); max-width: 560px;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .hero-scroll {
+    position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,.65); font-size: 12px; letter-spacing: 4px; z-index: 2;
+    animation: drift 2.4s infinite;
+  }
+  @keyframes drift { 50% { transform: translate(-50%, 8px); } }
+
+  /* ===== 通用 section ===== */
+  section { padding: 96px 5vw; }
+  .sec-head { max-width: none; margin: 0 auto 56px; text-align: center; }
+  .sec-kicker {
+    color: var(--emerald-deep); font-size: 13px; letter-spacing: 5px;
+    font-weight: 600; margin-bottom: 14px;
+  }
+  .sec-head h2 {
+    font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: 1px;
+  }
+  @media (min-width: 768px) {
+    /* 标题一行定版：字号随视口自动缩放（最长 23em 标题自 768px 起始终单行） */
+    .sec-head h2 { white-space: nowrap; font-size: clamp(20px, 3.7vw, 40px); }
+  }
+  .sec-head p { margin: 16px auto 0; max-width: 760px; color: var(--ink-soft); font-size: 16px; }
+
+  /* ===== 世界即一切 · 全宽拼贴墙 ===== */
+  .familiar { background: var(--paper); padding-left: 0; padding-right: 0; }
+  .familiar .sec-head { padding: 0 5vw; }
+  .mosaic { display: flex; height: clamp(300px, 42vw, 470px); width: 100%; }
+  .mosaic-panel {
+    position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; cursor: pointer;
+    transition: flex .55s cubic-bezier(.2,.7,.3,1);
+  }
+  .mosaic-panel img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; transition: transform .6s;
+  }
+  .mosaic-panel::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(8,20,15,.26), rgba(8,20,15,.46));
+    transition: opacity .4s;
+  }
+  .mosaic-panel:hover::after { opacity: 0; }
+  .mosaic-word {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; letter-spacing: 8px; text-indent: 8px;
+    font-size: clamp(20px, 2.4vw, 32px);
+    text-shadow: 0 2px 20px rgba(0,0,0,.6);
+    transition: all .45s;
+  }
+  .mosaic-word small {
+    font-size: 14px; letter-spacing: 1px; font-weight: 700; text-indent: 0; line-height: 1.9;
+    white-space: pre-line; text-align: center;
+    color: rgba(255,255,255,.92); text-shadow: 0 2px 12px rgba(0,0,0,.55); margin-top: 12px;
+    opacity: 0; transform: translateY(8px); transition: all .45s .1s;
+  }
+  .mosaic-panel:hover { flex: 2.1 1 0; }
+  .mosaic-panel:hover img { animation: kbTour 20s ease-in-out infinite; }
+  .mosaic-panel:hover .mosaic-word {
+    font-size: clamp(26px, 3.2vw, 42px); color: #fbbf24; /* 金色：全站标题统一 */
+    letter-spacing: 12px; text-indent: 12px;
+    text-shadow: 0 0 26px rgba(251,191,36,.45);
+  }
+  .mosaic-panel:hover .mosaic-word small { opacity: 1; transform: none; }
+  @media (max-width: 720px) {
+    .mosaic { flex-direction: column; height: auto; }
+    .mosaic-panel { height: 76px; flex: none; } /* flex:none 防止列向 flex-basis 0 压塌高度 */
+    .mosaic-panel:hover { height: 160px; flex: none; }
+  }
+
+  /* ===== 数字企业=世界+分身 ===== */
+  .formula { background: var(--dark); color: #e8f5ef; overflow: hidden; }
+  .formula .sec-kicker { color: var(--emerald-bright); }
+  .formula .sec-head p { color: rgba(232,245,239,.72); }
+  /* ===== 数字分身席 ===== */
+  .wiz {
+    position: relative; max-width: var(--axis); margin: 0 auto;
+    border-radius: 26px; overflow: hidden;
+    border: 1px solid rgba(52,211,153,.35);
+    background: rgba(8,22,17,.82);
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  }
+  .wiz-pane { position: relative; padding: 24px clamp(16px, 3vw, 34px) 28px; }
+  .wiz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .wiz-grid.yao { grid-template-columns: repeat(3, 1fr); }
+  .wiz-cell {
+    position: relative; border-radius: 16px; overflow: hidden; cursor: pointer;
+    border: 2px solid rgba(255,255,255,.12); transition: all .25s;
+  }
+  .wiz-cell img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+  .wiz-grid.yao .wiz-cell img { aspect-ratio: 3/4; object-position: top; }
+  .wiz-cell b {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 10px 8px;
+    background: linear-gradient(transparent, rgba(6,20,15,.92));
+    color: #fff; font-size: 13px; letter-spacing: 1px; text-align: center; font-weight: 600;
+  }
+  .wiz-cell:hover { transform: translateY(-3px); border-color: rgba(52,211,153,.5); }
+  .wiz-cell.sel { border-color: var(--emerald-bright); box-shadow: 0 0 0 3px rgba(52,211,153,.25), 0 14px 34px rgba(16,60,45,.35); }
+  .wiz-cell.sel::after {
+    content: "✓"; position: absolute; right: 8px; top: 8px; width: 24px; height: 24px;
+    border-radius: 50%; background: var(--emerald-bright); color: #06231a;
+    font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  .wiz-tip { font-size: 13px; color: rgba(232,245,239,.65); }
+  .wiz-tip.ok { color: var(--emerald-bright); font-weight: 600; }
+  .wiz-btn {
+    padding: 12px 28px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 14px; font-weight: 700; letter-spacing: 2px; color: #06231a;
+    background: linear-gradient(120deg, var(--emerald-bright), var(--emerald));
+    transition: all .3s;
+  }
+  .wiz-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,185,129,.35); }
+  .wiz-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .sk-label { font-size: 12.5px; letter-spacing: 3px; color: var(--emerald-bright); margin: 0 0 12px; font-weight: 600; }
+  .wiz-div { height: 1px; background: rgba(52,211,153,.22); margin: 20px 0 18px; }
+  /* 大立绘 + 生命周期 */
+  .yao-select { display: grid; grid-template-columns: 1.05fr 1fr; gap: 26px; align-items: start; }
+  .yao-big {
+    position: relative; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(52,211,153,.5);
+    box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 30px rgba(52,211,153,.18);
+  }
+  .yao-big img { width: 100%; display: block; aspect-ratio: 3/4; object-fit: cover; object-position: top; }
+  .yao-big:hover img { animation: kbTour 20s ease-in-out infinite; }
+  .yao-cap { left: 0; right: 0; bottom: 0; padding: 80px 22px 18px; }
+  .yao-cap b { display: block; font-size: clamp(20px, 2vw, 26px); color: #fff; letter-spacing: 2px; margin-bottom: 4px; }
+  .life-strip { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .life-item {
+    position: relative; border-radius: 14px; overflow: hidden; flex: none;
+    border: 2px solid rgba(52,211,153,.4); box-shadow: 0 14px 34px rgba(0,0,0,.4);
+  }
+  .life-item.s1 { width: 150px; }
+  .life-item.s2 { width: 202px; }
+  .life-item.s3 { width: 258px; }
+  .life-item img { width: 100%; display: block; aspect-ratio: 3/4; object-fit: cover; object-position: top; }
+  .life-item span {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 8px 8px;
+    background: linear-gradient(transparent, rgba(6,20,15,.94));
+    color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-align: center;
+  }
+  .life-item span small { display: block; font-weight: 400; font-size: 10.5px; color: rgba(232,245,239,.72); margin-top: 2px; letter-spacing: 0; }
+  .life-arrow { color: var(--emerald-bright); font-style: normal; font-weight: 800; font-size: 18px; padding-bottom: 30px; }
+  .ai-row {
+    display: grid; gap: 14px; width: 100%;
+    /* 六卡满铺：列数取因数 1/3/6，列宽 1fr 拉伸——任意宽度无空档、无孤儿行 */
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) { .ai-row { grid-template-columns: repeat(3, 1fr); } } /* 六卡 3+3 两行恒定，大图醒目 */
+  .ai-bridge {
+    max-width: var(--axis); margin: 36px auto 18px; text-align: left;
+    font-size: 15px; color: rgba(232,245,239,.75);
+  }
+  .t-img {
+    position: relative; overflow: hidden; border-radius: 18px;
+    aspect-ratio: 4/3; border: 1px solid rgba(52,211,153,.25);
+  }
+  .t-img img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; will-change: transform;
+  }
+  .t-img:hover img { animation: kbTour 20s ease-in-out infinite; }
+  /* 镜头巡游：推近 → 远离 → 左 → 右，循环 */
+  @keyframes kbTour {
+    0%   { transform: scale(1) translate(0, 0); }
+    22%  { transform: scale(1.1) translate(-1.8%, 1%); }
+    45%  { transform: scale(1.02) translate(1.8%, -1%); }
+    70%  { transform: scale(1.1) translate(1.4%, 1.4%); }
+    100% { transform: scale(1) translate(0, 0); }
+  }
+  .t-img::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,20,15,.82) 0%, rgba(8,20,15,.15) 45%, transparent 70%);
+  }
+  .t-cap {
+    position: absolute; left: 16px; right: 16px; bottom: 13px; z-index: 2; color: #fff;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .t-cap b {
+    display: block; font-size: 17px; letter-spacing: 2px;
+    text-shadow: 0 2px 12px rgba(0,0,0,.55);
+    transform-origin: left bottom; transition: transform .35s, color .35s;
+  }
+  .t-img:hover .t-cap b, .yao-big:hover .t-cap b { transform: scale(1.1); color: #fbbf24; } /* 金色：翡翠底上更跳 */
+  .t-cap span {
+    display: block; max-height: 0; opacity: 0; overflow: hidden;
+    font-size: 17px; font-weight: 700; line-height: 2; letter-spacing: 1px;
+    white-space: pre-line; color: rgba(255,255,255,.92);
+    text-shadow: 0 2px 12px rgba(0,0,0,.55);
+    transition: all .4s;
+  }
+  .t-img:hover .t-cap span, .yao-big:hover .t-cap span { max-height: 14em; opacity: 1; margin-top: 6px; }
+  .formula-eq {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+    margin: 14px 0 0;
+  }
+  .eq-chip {
+    padding: 12px 22px; border-radius: 14px; font-weight: 700; font-size: 16px;
+    border: 1px solid rgba(52,211,153,.45); color: var(--emerald-bright);
+    background: rgba(16,185,129,.08);
+  }
+  .eq-op { font-size: 26px; color: rgba(255,255,255,.5); font-weight: 300; }
+
+  /* 分身命名 */
+  .yao-ctrl { display: flex; gap: 10px; margin-top: 16px; }
+  .yao-ctrl input {
+    flex: 1; min-width: 0; padding: 12px 16px; border-radius: 12px; font-size: 14px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(52,211,153,.3);
+    color: #fff; outline: none; transition: border-color .3s;
+  }
+  .yao-ctrl input:focus { border-color: var(--emerald-bright); }
+  .yao-ctrl input::placeholder { color: rgba(232,245,239,.4); }
+  .yao-ctrl button {
+    padding: 12px 26px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 14px; font-weight: 700; letter-spacing: 2px; color: #06231a;
+    background: linear-gradient(120deg, var(--emerald-bright), var(--emerald));
+    transition: all .3s;
+  }
+  .yao-ctrl button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,185,129,.35); }
+  .formula-note {
+    max-width: var(--axis); margin: 40px auto 0; text-align: center;
+    color: rgba(232,245,239,.55); font-size: 13px; letter-spacing: 1px;
+  }
+
+  /* ===== 为什么建世界 ===== */
+  .why { background: var(--paper); }
+  .life-chain {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    justify-content: center; max-width: var(--axis); margin: 0 auto 14px;
+  }
+  .life-node {
+    padding: 9px 22px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    background: #fff; border: 1px solid rgba(16,185,129,.45); color: var(--emerald-deep);
+  }
+  .life-arrow { color: var(--emerald); font-weight: 700; font-style: normal; }
+  .life-note { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 0 auto 36px; }
+  .life-note, .life-chain { display: none; }
+
+  /* ===== 世界货架 · 纯图大卡，全宽自适应 ===== */
+  .shelf { background: var(--paper-warm); padding-left: 0; padding-right: 0; }
+  .shelf .sec-head, .shelf-note { padding-left: 5vw; padding-right: 5vw; }
+  .shelf-grid {
+    display: grid;
+    /* 九卡满铺：列数取因数 1/3/6，列宽 1fr 拉伸——任意宽度无空档、无孤儿行 */
+    grid-template-columns: 1fr;
+    gap: 14px; width: 100%; margin: 0 auto;
+  }
+  @media (min-width: 768px) { .shelf-grid { grid-template-columns: repeat(3, 1fr); } } /* 九卡 3×3 恒美满铺 */
+  .world-card {
+    position: relative; overflow: hidden; border-radius: 20px;
+    aspect-ratio: 4/3; cursor: pointer;
+    border: 1px solid var(--line); transition: all .35s;
+  }
+  .world-card > img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; transition: transform .65s;
+  }
+  .world-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(52,211,153,.75);
+    box-shadow: 0 22px 50px rgba(16,60,45,.24);
+  }
+  .world-card:hover > img { transform: scale(1.08); }
+  .wc-shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top,
+      rgba(8,20,15,.86) 0%, rgba(8,20,15,.32) 42%, rgba(8,20,15,.05) 68%);
+  }
+  .wc-scan {
+    position: absolute; inset: 0; opacity: 0; transition: opacity .4s; z-index: 1;
+    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(52,211,153,.09) 3px 4px);
+  }
+  .world-card:hover .wc-scan { opacity: 1; }
+  .wc-status {
+    position: absolute; top: 14px; left: 14px; z-index: 3;
+    padding: 4px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    letter-spacing: 2px; backdrop-filter: blur(6px);
+  }
+  .st-live { background: rgba(16,185,129,.88); color: #fff; }
+  .st-building { background: rgba(245,180,60,.9); color: #5b3d00; }
+  .st-plan { background: rgba(120,140,132,.85); color: #fff; }
+  .wc-label {
+    position: absolute; left: 22px; right: 90px; bottom: 20px; z-index: 3;
+    color: #fff;
+  }
+  .wc-label h3 {
+    font-size: clamp(20px, 2vw, 26px); font-weight: 800; letter-spacing: 2px;
+    transform-origin: left bottom; transition: transform .35s;
+    text-shadow: 0 2px 14px rgba(0,0,0,.5);
+  }
+  .world-card:hover .wc-label h3 { transform: scale(1.12); }
+  .wc-motto { margin-top: 6px; font-size: 15px; }
+  .wc-motto .m-short {
+    color: var(--emerald-bright); font-weight: 700; letter-spacing: 4px;
+    text-shadow: 0 1px 10px rgba(0,0,0,.55);
+  }
+  .wc-motto .m-full {
+    display: block; max-height: 0; opacity: 0; overflow: hidden;
+    font-size: 13.5px; font-weight: 400; color: rgba(255,255,255,.85);
+    transition: max-height .45s, opacity .45s, margin .45s;
+  }
+  .world-card:hover .m-full { max-height: 3.2em; opacity: 1; margin-top: 4px; }
+  a.world-card { text-decoration: none; color: inherit; } /* 货架卡可入界：跳赢家港分身详情页 */
+  .wc-enter {
+    position: absolute; right: 22px; bottom: 24px; z-index: 3;
+    font-size: 14px; font-weight: 700; color: var(--emerald-bright);
+    opacity: 0; transform: translateX(10px); transition: all .35s;
+  }
+  .world-card:hover .wc-enter { opacity: 1; transform: none; letter-spacing: 2px; }
+  .shelf-note {
+    max-width: var(--axis); margin: 36px auto 0; text-align: center;
+    color: var(--ink-soft); font-size: 14px;
+  }
+  .shelf-note b { color: var(--emerald-deep); }
+
+  /* ===== CTA ===== */
+  .cta {
+    position: relative; text-align: center; color: #fff; overflow: hidden;
+    background: url("_work/genesis_assets/cta_warm.jpg") center/cover no-repeat; /* fixed 已除：滚动每帧重绘整屏，滚动卡顿元凶 */
+  }
+  .cta::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(rgba(10,26,20,.78), rgba(10,26,20,.86));
+  }
+  .cta-inner { position: relative; z-index: 2; max-width: min(1180px, 100% - 48px); margin: 0 auto; }
+  /* ===== CTA 聊天窗 + 出图画框 ===== */
+  .chatwrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: stretch; margin: 34px auto 0; text-align: left; }
+  .chatbox { display: flex; flex-direction: column; background: rgba(8,22,17,.82); border: 1px solid rgba(52,211,153,.35); border-radius: 18px; padding: 16px 16px 14px; min-width: 0; }
+  .chat-head { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 2px; color: rgba(255,255,255,.75); padding-bottom: 12px; border-bottom: 1px solid rgba(52,211,153,.22); }
+  .chat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-bright); box-shadow: 0 0 8px var(--emerald-bright); }
+  .chatlog { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px 2px; overflow-y: auto; max-height: 420px; }
+  .msg { max-width: 92%; font-size: 14px; line-height: 1.7; padding: 10px 14px; border-radius: 14px; color: rgba(255,255,255,.88); }
+  .msg.bot { align-self: flex-start; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.28); }
+  .msg.user { align-self: flex-end; background: rgba(16,185,129,.32); }
+  .chat-eg { display: block; margin-top: 6px; background: none; border: none; cursor: pointer; text-align: left; color: #fbbf24; font-size: 13px; padding: 0; font-family: inherit; line-height: 1.7; }
+  .chat-eg:hover:not(:disabled) { text-decoration: underline; }
+  .chat-eg:disabled { color: rgba(251,191,36,.4); text-decoration: none; cursor: default; }
+  .chatrow { display: flex; gap: 10px; align-items: flex-end; }
+  .chatrow textarea { flex: 1; min-width: 0; resize: none; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; font-family: inherit; line-height: 1.5; outline: none; }
+  .chatrow textarea:focus { border-color: var(--emerald-bright); }
+  .chatrow textarea::placeholder { color: rgba(255,255,255,.4); }
+  .chat-send { padding: 12px 22px; border-radius: 12px; border: none; cursor: pointer; font-size: 14px; font-weight: 700; letter-spacing: 2px; color: #06231a; background: linear-gradient(120deg, var(--emerald-bright), var(--emerald)); white-space: nowrap; font-family: inherit; }
+  .chat-send:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(16,185,129,.35); }
+  .chat-send:disabled { opacity: .45; cursor: not-allowed; }
+  .chatrow.sub { margin-top: 8px; }
+  .chatrow.sub input { flex: 0 1 200px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; font-family: inherit; }
+  .chat-quota { font-size: 12px; color: rgba(255,255,255,.5); line-height: 1.5; }
+  .leadrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .leadrow input { flex: 1; min-width: 130px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; outline: none; font-family: inherit; }
+  .leadrow .chat-send { padding: 9px 16px; font-size: 13px; }
+  .msg .wiz-tip { display: block; margin-top: 8px; font-size: 12.5px; }
+  .canvas-frame { position: relative; border-radius: 18px; overflow: hidden; border: 1px dashed rgba(52,211,153,.45); background: rgba(8,22,17,.6); min-height: 340px; display: flex; flex-direction: column; }
+  .canvas-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .canvas-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: rgba(255,255,255,.4); padding: 0 20px; text-align: center; }
+  .canvas-empty b { font-size: 17px; letter-spacing: 3px; color: rgba(255,255,255,.6); font-weight: 700; }
+  .canvas-empty span { font-size: 13px; }
+  .canvas-foot { position: relative; z-index: 2; margin-top: auto; display: flex; gap: 14px; padding: 12px 14px; background: linear-gradient(transparent, rgba(6,20,15,.92)); }
+  .canvas-foot .g-dl { font-size: 13px; font-weight: 700; color: var(--emerald-bright); text-decoration: none; }
+  .canvas-foot .g-dl:hover { text-decoration: underline; }
+  /* 专业模式 + 进度态 + 胶片条 + 学堂卡 */
+  .pro-tgl { margin-left: auto; font-size: 12px; letter-spacing: 1px; padding: 4px 12px;
+    border-radius: 999px; border: 1px solid rgba(52,211,153,.45); background: none;
+    color: var(--emerald-bright); cursor: pointer; font-family: inherit; }
+  .pro-tgl.on { background: rgba(52,211,153,.16); }
+  .propanel { border: 1px dashed rgba(52,211,153,.4); border-radius: 12px;
+    padding: 10px 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .prow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .plab { font-size: 12px; color: rgba(255,255,255,.55); width: 34px; flex: none; letter-spacing: 2px; }
+  .pchip { font-size: 12.5px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06);
+    color: rgba(255,255,255,.75); font-family: inherit; }
+  .pchip.on { border-color: var(--emerald-bright); color: var(--emerald-bright);
+    background: rgba(52,211,153,.14); }
+  #skSeed { flex: 1; min-width: 120px; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 10px;
+    padding: 7px 10px; font-size: 12.5px; outline: none; font-family: inherit; }
+  #skSeed:focus { border-color: var(--emerald-bright); }
+  .pclr { font-size: 12px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.25); background: none; color: rgba(255,255,255,.6);
+    font-family: inherit; }
+  .canvascol { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .canvas-busy { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; background: rgba(8,22,17,.72);
+    color: rgba(255,255,255,.75); font-size: 13px; letter-spacing: 2px; }
+  .canvas-busy[hidden] { display: none; }
+  .ring { width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(52,211,153,.25); border-top-color: var(--emerald-bright);
+    animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .filmstrip { display: flex; gap: 8px; }
+  .filmstrip:empty { display: none; }
+  .fcell { width: 60px; aspect-ratio: 4/3; border-radius: 8px; overflow: hidden;
+    border: 2px solid rgba(255,255,255,.15); cursor: pointer; padding: 0;
+    background: rgba(255,255,255,.06); flex: none; }
+  .fcell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fcell.on { border-color: var(--emerald-bright); }
+  .school-card { max-width: min(1180px, 100% - 48px); margin: 22px auto 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    flex-wrap: wrap; background: rgba(8,22,17,.72); border: 1px solid rgba(52,211,153,.35);
+    border-radius: 16px; padding: 16px 22px; text-align: left; }
+  .school-card b { color: #fff; font-size: 15px; letter-spacing: 1px; display: block; }
+  .school-card span { color: rgba(255,255,255,.6); font-size: 12.5px; }
+  .canvas-foot[hidden], .canvas-empty[hidden] { display: none; } /* display 不得压过 hidden */
+  @media (max-width: 899px) {
+    .chatwrap { grid-template-columns: 1fr; } /* 窄屏竖排：聊天窗在上、画框在下 */
+    .chatlog { max-height: 300px; }
+    .canvas-frame { min-height: 260px; }
+  }
+  .cta h2 {
+    font-size: clamp(30px, 4vw, 46px); font-weight: 800; letter-spacing: 2px;
+    margin-bottom: 18px;
+  }
+  .cta p { color: rgba(255,255,255,.8); margin-bottom: 38px; }
+  .cta-actions { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+
+  /* ===== 页脚 ===== */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,.55);
+    text-align: center; padding: 34px 5vw; font-size: 13px; letter-spacing: 1px;
+  }
+  footer b { color: var(--emerald-bright); font-weight: 600; }
+
+  /* ===== 滚动浮现 ===== */
+  .reveal { opacity: 0; transform: translateY(28px); transition: all .8s cubic-bezier(.2,.7,.3,1); }
+  .reveal.on { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .wiz-grid, .wiz-grid.yao { grid-template-columns: repeat(3, 1fr); }
+    .yao-select { grid-template-columns: 1fr; }
+    .nav-links a:not(.btn) { display: none; }
+    section { padding: 68px 6vw; }
+    .familiar, .shelf { padding-left: 0; padding-right: 0; }
+    .familiar .sec-head, .shelf .sec-head, .shelf-note { padding-left: 6vw; padding-right: 6vw; }
+  }
+  @media (max-width: 600px) {
+    .hero-inner { padding: 110px 7vw 70px; }
+    .hero-actions .btn { flex: 1 1 auto; text-align: center; }
+    .shelf-grid { gap: 10px; }
+    .wc-label { left: 16px; right: 70px; bottom: 14px; }
+    .wc-enter { right: 16px; bottom: 18px; }
+    .formula-eq { gap: 10px; }
+    .eq-chip { padding: 10px 16px; font-size: 14px; }
+    .wiz-grid, .wiz-grid.yao { grid-template-columns: repeat(2, 1fr); }
+    .life-item.s1, .life-item.s2, .life-item.s3 { width: 46%; }
+    .life-arrow { display: none; }
+    .cta { background-attachment: scroll; } /* 保持一致（fixed 已移除） */
+    .cta-actions .btn { min-width: 210px; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+
+<nav>
+  <div class="logo">赢家<b>创世台</b></div>
+  <div class="nav-links">
+    <a href="#familiar">数字化</a>
+    <a href="#shelf">可视化</a>
+    <a href="#why">幻想化</a>
+    <a href="#avatar">智能化</a>
+    <a href="#cta" class="btn btn-emerald">落户安家</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-mask"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">赢家赢万家 · 每个赢家都有一个家</div>
+    <h1>家，正在回归<em>最重要的生产单位</em></h1>
+    <p>农耕文明，家就是生产单位；工业时代，工厂把它打散。如今生产不再依赖集中，需求却极端个性化——数字化、可视化、幻想化、智能化四化齐备，家正在回归。</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn btn-emerald">立即数字化</a>
+      <a href="#shelf" class="btn btn-ghost">做客其他家</a>
+    </div>
+  </div>
+  <div class="hero-scroll">SCROLL</div>
+</header>
+
+<!-- 世界即一切 -->
+<section class="familiar" id="familiar">
+  <div class="sec-head reveal">
+    <div class="sec-kicker">DIGITIZE · 数字化</div>
+    <h2>数字化 · 家是你熟悉的一切，也是你当家作主的地方</h2>
+    <p>小家，是你的数字工作室；大院，是你的数字企业。数字化不是新建——是把脑中那个家，原样搬进数字世界。</p>
+  </div>
+  <div class="mosaic reveal">
+    <div class="mosaic-panel"><img src="_work/genesis_assets/digi_keting.jpg?v=2" alt="客厅之家"><span class="mosaic-word">客厅<small>客人进门先到这里——会客与接单，留资归档的活儿归门厅帮佣。</small></span></div>
+    <div class="mosaic-panel"><img src="_work/genesis_assets/digi_chufang.jpg?v=2" alt="厨房之家"><span class="mosaic-word">厨房<small>一灶一火，自有节奏。从点单到出餐，跑着一条你家的数字流水线。</small></span></div>
+    <div class="mosaic-panel"><img src="_work/genesis_assets/digi_yuanzi.jpg?v=2" alt="院子之家"><span class="mosaic-word">院子<small>节气写在土地上，收成记在书房的台账里。靠天吃饭的家，也讲规律。</small></span></div>
+    <div class="mosaic-panel"><img src="_work/genesis_assets/digi_gongfang.jpg?v=2" alt="工坊之家"><span class="mosaic-word">工坊<small>产线是它的脉搏，良品率是它的守恒律——工坊帮佣盯到天亮。</small></span></div>
+    <div class="mosaic-panel"><img src="_work/genesis_assets/digi_shufang.jpg?v=2" alt="书房之家"><span class="mosaic-word">书房<small>全家的账，一本不乱——账房先生的房间，灯常亮着。</small></span></div>
+  </div>
+</section>
+
+<!-- 可视化 · 数字家（投影公式 + 落成图墙） -->
+<section class="formula" id="shelf" style="padding-left:0;padding-right:0">
+  <div class="sec-head reveal" style="padding:0 5vw">
+    <div class="sec-kicker">VISUALIZE · 可视化</div>
+    <h2 style="color:#fff">可视化 · 要建的，是一个数字家</h2>
+    <p>把真实世界，安成您自己的家——每一处落成的家，都是真实世界的投影：不是货架上的现货，是为您新落的宅子，看得见、走得进、算得清。</p>
+  </div>
+  <div class="formula-eq reveal">
+    <span class="eq-chip">熟悉的现实</span>
+    <span class="eq-op">→</span>
+    <span class="eq-chip">数字投影</span>
+    <span class="eq-op">→</span>
+    <span class="eq-chip">您自己的家</span>
+  </div>
+  <div class="shelf-grid">
+    <a class="world-card reveal" href="/genesis_world/taizhang">
+      <img src="_work/genesis_assets/room_shufang.jpg?v=2" alt="书房·账台">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-live">已入住</span>
+      <div class="wc-label"><h3>书房·账台</h3><p class="wc-motto"><span class="m-short">账实相符</span><span class="m-full">每一笔凭证都有回响，账实相符是它的守恒律</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/tax_engine">
+      <img src="_work/genesis_assets/room_zhangli.jpg?v=2" alt="账房里间">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-live">已入住</span>
+      <div class="wc-label"><h3>账房里间</h3><p class="wc-motto"><span class="m-short">代码即语</span><span class="m-full">需求、提交、评审，代码是这个家的通用语</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/canyin">
+      <img src="_work/genesis_assets/room_chufang.jpg?v=2" alt="厨房">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-building">数字化中</span>
+      <div class="wc-label"><h3>厨房</h3><p class="wc-motto"><span class="m-short">烟火有序</span><span class="m-full">从点单到出餐，烟火气里跑着一条数字流水线</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/lead_data">
+      <img src="_work/genesis_assets/room_keting.jpg?v=2" alt="客厅·门厅">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-live">已入住</span>
+      <div class="wc-label"><h3>客厅·门厅</h3><p class="wc-motto"><span class="m-short">事实长明</span><span class="m-full">所有家的事实源，在此长明不熄</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/touzi_agu">
+      <img src="_work/genesis_assets/room_touzi.jpg?v=2" alt="理财书桌">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-live">已入住</span>
+      <div class="wc-label"><h3>理财书桌</h3><p class="wc-motto"><span class="m-short">物流潮汐</span><span class="m-full">吊机起落、集装箱进滞，物流的家自有潮汐</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/gongchang">
+      <img src="_work/genesis_assets/room_gongfang.jpg?v=2" alt="工坊">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-building">数字化中</span>
+      <div class="wc-label"><h3>工坊</h3><p class="wc-motto"><span class="m-short">节拍守恒</span><span class="m-full">机械臂的节拍是脉搏，良品率是它的守恒律</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/tianyuan">
+      <img src="_work/genesis_assets/room_yuanzi.jpg?v=2" alt="院子">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-building">数字化中</span>
+      <div class="wc-label"><h3>院子</h3><p class="wc-motto"><span class="m-short">节气为律</span><span class="m-full">一垄一行，是土地自己长出来的数据结构</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/writer">
+      <img src="_work/genesis_assets/room_writer.jpg?v=2" alt="写作间">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-live">已入住</span>
+      <div class="wc-label"><h3>写作间</h3><p class="wc-motto"><span class="m-short">山水切片</span><span class="m-full">山水即家宅切片——文旅家宅的第一张概念稿</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+    <a class="world-card reveal" href="/genesis_world/cq_tax">
+      <img src="_work/genesis_assets/room_waitai.jpg?v=2" alt="账台外间">
+      <div class="wc-shade"></div><div class="wc-scan"></div>
+      <span class="wc-status st-live">已入住</span>
+      <div class="wc-label"><h3>账台外间</h3><p class="wc-motto"><span class="m-short">城市入宅</span><span class="m-full">楼宇长出翡翠轮廓，大宅院正式登场</span></p></div>
+      <span class="wc-enter">串门 →</span>
+    </a>
+  </div>
+</section>
+
+<!-- 为什么建世界 -->
+<section class="why" id="why" style="padding-left:0;padding-right:0">
+  <div class="sec-head reveal">
+    <div class="sec-kicker">FANTASIZE · 幻想化</div>
+    <h2>幻想化 · 为什么要把家数字化？</h2>
+    <p>因为幻想不是空想——家可以先在幻想里长出来：试错便宜、预演免费、法则可复制，看得清了，再回现实安家。</p>
+  </div>
+  <div class="ai-row reveal">
+    <div class="t-img"><img src="_work/genesis_assets/fant_scarce.jpg?v=2" alt="稀缺"><div class="t-cap"><b>稀缺 · 家因稀缺而真</b><span>承载真实的选择与代价。资源有限，取舍才有了重量——稀缺在，价值才在，家才是真的。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/fant_econ.jpg?v=2" alt="经济"><div class="t-cap"><b>经济 · 家是个经济体</b><span>资源有限，分工流转。分身值守要耗算力，账实要两清——这是一个能养活里面生物的经济体。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/fant_copy.jpg?v=2" alt="复制"><div class="t-cap"><b>复制 · 一个家，无限落成</b><span>法则可复制，演化各不同。一家店跑通了，连锁百店各安一个家——从手工定制到批量安家。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/fant_explore.jpg?v=2" alt="探"><div class="t-cap"><b>探 · 低成本试错</b><span>新方向先在家里跑一遍。错了就改图纸重来，不动真金白银——这是探索未来最便宜的方式。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/fant_sandbox.jpg?v=2" alt="演"><div class="t-cap"><b>演 · 预演未来</b><span>未来的架构与打法，先在家里推演出结果。每一步都有回响，看得清了，再带回现实落地。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/fant_evolve.jpg?v=2" alt="生"><div class="t-cap"><b>生 · 陪跑生命周期</b><span>家随企业一起长大。初创、成长、扩张、转型——每一程都有分身陪跑，越用越懂你。</span></div></div>
+  </div>
+</section>
+
+<!-- AI 技术 -->
+<section class="formula" id="ai" style="padding-left:0;padding-right:0">
+  <div class="sec-head reveal">
+    <div class="sec-kicker">INTELLIGENCE · 智能化</div>
+    <h2 style="color:#fff">智能化 · 最新的 AI 技术，让数字管家成为现实</h2>
+    <p style="max-width:820px">今天的大模型，已经能读懂真实的经营场面、写出可用的方案、动手调用软件工具。数字管家正是用这套技术铸造的——以大模型为脑，在你自己的家里反复练习，直到学会你的生意。</p>
+  </div>
+  <p class="ai-bridge reveal">最后一步——把这三样本事装进一具身体，它便有了法、权、痕：</p>
+  <div class="ai-row reveal">
+    <div class="t-img"><img src="_work/genesis_assets/intel_read.jpg" alt="读"><div class="t-cap"><b>读 · 读懂局面</b><span>单据、报表、现场状况，它都看得懂。大模型读懂的是真实的经营场面，不是冷冰冰的表格。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/intel_write.jpg" alt="写"><div class="t-cap"><b>写 · 写出方案</b><span>文稿、报表、图表，写出来就能用。它产出的是拿来就能上手的东西，不是空话套话。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/intel_act.jpg" alt="做"><div class="t-cap"><b>做 · 用好工具</b><span>调用软件、操作系统，不止会聊天。能动手做完一件事，才算真的会做事。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/intel_law.jpg" alt="法"><div class="t-cap"><b>法 · 懂你家的法则</b><span>只按你自己家的规则行事。口径现取、句句有据——它懂的是你这门生意的规矩。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/intel_key.jpg" alt="权"><div class="t-cap"><b>权 · 持证替你行动</b><span>有工牌、有授权边界，代你行、可追责。它持证上岗，每一步都走在你的规矩里。</span></div></div>
+    <div class="t-img"><img src="_work/genesis_assets/intel_trace.jpg" alt="痕"><div class="t-cap"><b>痕 · 全程留痕可查</b><span>每一步都有审计记录。做过什么、动过哪里，回头一查清清楚楚——放心把钥匙交出去。</span></div></div>
+  </div>
+  <div class="formula-note" style="margin-top:30px">它解放你、帮助你、协助你——像另一个你一样，懂你的家。大模型为脑 + 家中演练 = 你的数字管家。</div>
+</section>
+
+<!-- CTA · 开工与立案 -->
+<section class="cta" id="cta">
+  <div class="cta-inner reveal">
+    <div class="sec-kicker" style="letter-spacing:4px">YOURS · 四化安家</div>
+    <h2>四化齐备，只差你的一句话</h2>
+    <div class="chatwrap" id="skDemo">
+      <div class="chatbox">
+        <div class="chat-head"><span class="chat-dot"></span>创世先生 · 在线<button class="pro-tgl" id="proTgl" type="button">专业模式</button></div>
+        <div class="chatlog" id="chatLog">
+          <div class="msg bot">说说你的家——一句话就够。示例：<button class="chat-eg" id="chatEg" type="button">凌晨五点的面包房，炉火刚点亮，第一位客人是只早起的猫。</button></div>
+          <div class="msg bot" id="leadBubble" hidden>
+            图成了，要落户的话——给管家起个名字，留个联系方式（开蒙免费）：
+            <div class="leadrow">
+              <input id="yaoName" maxlength="12" placeholder="管家名字">
+              <input id="yaoContact" maxlength="30" placeholder="手机号或微信号">
+              <button class="chat-send" id="yaoGo" type="button">落户安家</button>
+            </div>
+            <span class="wiz-tip" id="wizTipB">落户开蒙免费——管家入册留档，安家时我们联系你。</span>
+          </div>
+        </div>
+        <div class="chatrow">
+          <textarea id="skDesc" rows="1" maxlength="60" placeholder="用一句话描述你的家…"></textarea>
+          <button class="chat-send" id="skGo" type="button">开工</button>
+        </div>
+        <div class="propanel" id="proPanel" hidden>
+          <div class="prow"><span class="plab">管家</span>
+            <button class="pchip on" data-yao="" type="button">留空</button>
+            <button class="pchip" data-yao="熊猫妖" type="button">熊猫妖</button>
+            <button class="pchip" data-yao="狐妖" type="button">狐妖</button>
+            <button class="pchip" data-yao="鹤妖" type="button">鹤妖</button>
+            <button class="pchip" data-yao="虎妖" type="button">虎妖</button>
+            <input type="hidden" id="skYao"></div>
+          <div class="prow"><span class="plab">画幅</span>
+            <button class="pchip on" data-aspect="4:3" type="button">4:3</button>
+            <button class="pchip" data-aspect="16:9" type="button">16:9</button>
+            <button class="pchip" data-aspect="3:4" type="button">3:4</button></div>
+          <div class="prow"><span class="plab">氛围</span>
+            <button class="pchip on" data-mood="" type="button">默认</button>
+            <button class="pchip" data-mood="清晨" type="button">清晨</button>
+            <button class="pchip" data-mood="黄昏" type="button">黄昏</button>
+            <button class="pchip" data-mood="夜灯" type="button">夜灯</button></div>
+          <div class="prow"><span class="plab">种子</span>
+            <input id="skSeed" type="text" inputmode="numeric" maxlength="10" placeholder="留空随机；填旧 seed 可复现同一个家">
+            <button class="pclr" id="pClr" type="button">清空</button></div>
+        </div>
+        <div class="chatrow sub"><span class="chat-quota" id="skStatus"></span></div>
+      </div>
+      <div class="canvascol">
+        <div class="canvas-frame" id="skFig">
+          <img id="skFigImg" alt="你的家 · 概念图" hidden>
+          <div class="canvas-empty" id="canvasEmpty"><b>你的家会出现在这里</b><span>左侧一句话，开工即得</span></div>
+          <div class="canvas-busy" id="canvasBusy" hidden><div class="ring"></div><span>分身绘制中……约几秒</span></div>
+          <div class="canvas-foot" id="canvasFoot" hidden>
+            <a class="g-dl" id="gDl" href="javascript:void(0)" download="我的家概念图.jpg">下载</a>
+            <a class="g-dl" id="gAcc" href="javascript:void(0)">验收定稿</a>
+            <a class="g-dl" id="gAgain" href="javascript:void(0)">再来一张</a>
+            <a class="g-dl" href="/genesis_cockpit" target="_blank" rel="noopener">发给管家 →</a>
+          </div>
+        </div>
+        <div class="filmstrip" id="filmStrip"></div>
+      </div>
+    </div>
+    <div class="cta-actions">
+      <a href="#avatar" class="btn btn-emerald">开始创角 · 开蒙免费</a>
+      <a href="/genesis_cockpit" class="btn btn-ghost">进驾驶舱看看</a>
+    </div>
+    <div class="school-card">
+      <div class="sc-l"><b>创世学堂 · 工作台五课</b>
+        <span id="scProg">已修 0/5 课——一句话的加减法 · 种子锁家 · 选妖一致 · 画幅构图 · 氛围光影</span></div>
+      <a class="btn btn-ghost" href="/genesis_school#course">进学堂 →</a>
+    </div>
+    <div id="vHost" style="max-width:760px;margin:26px auto 0;text-align:left;background:rgba(8,22,17,.72);border:1px solid rgba(52,211,153,.35);border-radius:16px;padding:20px 22px">
+      <p style="text-align:center;font-size:13.5px;color:rgba(255,255,255,.75)">
+        已经是这家的主人？<a href="javascript:void(0)" id="vToggle" style="color:var(--emerald-bright);border-bottom:1px dotted rgba(52,211,153,.6)">邀请做客 →</a>
+        <a href="/visit" style="color:rgba(255,255,255,.55);margin-left:16px">客人持函？请柬进门 →</a>
+      </p>
+      <div id="vBody" hidden style="margin-top:16px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="vPlate" maxlength="11" placeholder="你的门牌（U 开头 11 位）" style="flex:1;min-width:170px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;outline:none">
+          <input id="vContact" maxlength="11" placeholder="手机号" style="width:150px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;outline:none">
+          <button id="vSend" class="vbtn">发验证码</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <input id="vCode" maxlength="6" placeholder="验证码（签发/收回各用一条新码）" style="flex:1;min-width:170px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;outline:none">
+          <button id="vList" class="vbtn">查我的请柬</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center;color:rgba(255,255,255,.72);font-size:13.5px">
+          <span>新请柬：每张可画</span>
+          <input id="vLimit" type="number" min="1" max="20" value="3" style="width:58px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:8px 10px;font-size:14px;outline:none">
+          <span>张 · 有效</span>
+          <input id="vDays" type="number" min="1" max="30" value="7" style="width:58px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:8px 10px;font-size:14px;outline:none">
+          <span>天</span>
+          <button id="vIssue" class="vbtn">发一张新请柬</button>
+        </div>
+        <p id="vMsg" style="margin-top:12px;font-size:13px;color:#fbbf24;min-height:18px"></p>
+        <div id="vResult" style="display:none;margin-top:4px;background:rgba(52,211,153,.1);border:1px dashed rgba(52,211,153,.5);border-radius:12px;padding:14px">
+          <div style="color:#a7f3d0;font-size:13px">请柬已写好——把函面发给客人，或直接给 TA 这条进门链接：</div>
+          <div id="vFace" style="color:#fff;font-weight:800;font-size:20px;letter-spacing:2px;margin-top:6px;word-break:break-all"></div>
+          <div id="vLink" style="color:rgba(255,255,255,.6);font-size:12.5px;margin-top:6px;word-break:break-all"></div>
+          <button id="vCopy" class="vbtn" style="margin-top:10px">复制函面</button>
+        </div>
+        <div id="vListBox" style="margin-top:14px"></div>
+        <p style="margin-top:14px;font-size:12px;color:rgba(255,255,255,.45)">做客不发户口：客人凭函免注册进门，只看不改、限额限期，茶水费记你账上；收回即失效，函面永不复用。</p>
+      </div>
+    </div>
+    <style>
+      .vbtn { padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+        font-size: 13.5px; font-weight: 700; letter-spacing: 1px; color: #06231a;
+        background: linear-gradient(120deg, var(--emerald-bright), var(--emerald)); transition: all .25s; }
+      .vbtn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16,185,129,.3); }
+    </style>
+    <script>
+      (function () {
+        function $(id) { return document.getElementById(id); }
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function post(path, body) {
+          return fetch(path, { method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body) }).then(function (r) {
+              return r.json().then(function (j) { return { code: r.status, j: j }; });
+            });
+        }
+        function note(s) { $("vMsg").textContent = s; }
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem("cf80host") || "{}"); } catch (e) {}
+        if (saved.plate) $("vPlate").value = saved.plate;
+        if (saved.contact) $("vContact").value = saved.contact;
+        function creds() {
+          return { plate: $("vPlate").value.trim(), contact: $("vContact").value.trim(),
+                   code: $("vCode").value.trim() };
+        }
+        function saveCreds() {
+          try { localStorage.setItem("cf80host", JSON.stringify(
+            { plate: $("vPlate").value.trim(), contact: $("vContact").value.trim() })); } catch (e) {}
+        }
+        $("vToggle").onclick = function () {
+          var b = $("vBody");
+          b.hidden = !b.hidden;
+          if (!b.hidden) $("vList").click();
+        };
+        $("vSend").onclick = function () {
+          var c = $("vContact").value.trim();
+          if (!c) { note("先填手机号再发验证码"); return; }
+          saveCreds();
+          fetch("/api/user_otp_send", { method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contact: c }) }).then(function (r) { return r.json(); })
+            .then(function (j) {
+              note(j.ok ? "验证码已发出（5 分钟内有效）——签发/收回各要用一条新码。"
+                        : (j.error || "发码失败，稍后再试"));
+            });
+        };
+        $("vList").onclick = function () {
+          var p = $("vPlate").value.trim();
+          note("");
+          if (!/^U\d{10}$/.test(p)) { note("先填你的门牌（U 开头 11 位）"); return; }
+          saveCreds();
+          fetch("/api/visit_list?plate=" + encodeURIComponent(p)).then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (!j.ok) { note(j.error || "查册失败"); return; }
+              render(j.passes || []);
+            });
+        };
+        function render(ps) {
+          if (!ps.length) {
+            $("vListBox").innerHTML = '<p style="color:rgba(255,255,255,.5);font-size:13px;margin-top:8px">名下还没发过请柬——填好验证码就能发一张。</p>';
+            return;
+          }
+          var h = '<div style="border-top:1px solid rgba(255,255,255,.15);margin-top:8px">';
+          ps.forEach(function (p) {
+            var st = p.status,
+                cn = st === "active" ? "#34d399" : (st === "expired" ? "#fbbf24" : "rgba(255,255,255,.4)"),
+                stn = st === "active" ? "在效" : (st === "expired" ? "已过期" : "已收回"),
+                left = "";
+            if (st === "active" && p.exp_ts) {
+              left = "剩 " + Math.max(0, Math.ceil((p.exp_ts * 1000 - Date.now()) / 86400000)) + " 天";
+            }
+            h += '<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap;font-size:13.5px;color:rgba(255,255,255,.85)">' +
+              '<b style="letter-spacing:1px">' + esc(p.vpass_masked) + '</b>' +
+              '<span style="color:' + cn + '">' + stn + '</span>' +
+              '<span style="color:rgba(255,255,255,.5)">已画 ' + p.used + '/' + p.limit +
+              (left ? ' · ' + left : '') + '</span>' +
+              (st === "active" ? '<button data-vp="' + esc(p.vpass) + '" class="vbtn vRv" style="padding:6px 14px;font-size:12px">收回</button>' : '') +
+              '</div>';
+          });
+          $("vListBox").innerHTML = h + '</div>';
+          Array.prototype.forEach.call(document.querySelectorAll(".vRv"), function (b) {
+            b.onclick = function () { doRevoke(b.getAttribute("data-vp"), b); };
+          });
+        }
+        function doRevoke(vp, btn) {
+          var c = creds();
+          if (!c.code) { note("收回也要验明正身——先发一条新验证码再点收回"); return; }
+          btn.disabled = true;
+          btn.textContent = "收回中…";
+          post("/api/visit_revoke", { plate: c.plate, vpass: vp,
+                                      contact: c.contact, code: c.code }).then(function (r) {
+            btn.disabled = false;
+            btn.textContent = "收回";
+            if (r.j && r.j.ok) {
+              note("请柬已收回（" + (r.j.vpass_masked || "") + "）——函面永不复用");
+              $("vCode").value = "";
+              $("vList").click();
+            } else {
+              note((r.j && r.j.error) || "收回失败");
+            }
+          });
+        }
+        $("vIssue").onclick = function () {
+          var c = creds();
+          if (!/^U\d{10}$/.test(c.plate)) { note("门牌不对（U 开头 11 位）"); return; }
+          if (!c.contact || !c.code) { note("签发要验明正身——填手机号并先发一条验证码"); return; }
+          saveCreds();
+          var lim = Math.max(1, Math.min(parseInt($("vLimit").value, 10) || 3, 20));
+          var days = Math.max(1, Math.min(parseInt($("vDays").value, 10) || 7, 30));
+          var b = $("vIssue");
+          b.disabled = true;
+          b.textContent = "写请柬中…";
+          post("/api/visit_issue", { plate: c.plate, contact: c.contact, code: c.code,
+                                     limit: lim, days: days }).then(function (r) {
+            b.disabled = false;
+            b.textContent = "发一张新请柬";
+            if (r.j && r.j.ok) {
+              $("vResult").style.display = "block";
+              $("vFace").textContent = r.j.vpass;
+              $("vLink").textContent = location.origin + "/visit?vpass=" + r.j.vpass;
+              note("请柬已发（每张可画 " + r.j.limit + " 张 · " + r.j.days + " 天有效）。验证码已用，下次操作请发新码。");
+              $("vCode").value = "";
+              $("vList").click();
+            } else {
+              note((r.j && r.j.error) || "签发失败");
+            }
+          });
+        };
+        $("vCopy").onclick = function () {
+          var t = $("vFace").textContent;
+          if (navigator.clipboard) { navigator.clipboard.writeText(t); }
+          note("函面已复制：" + t);
+        };
+      })();
+    </script>
+  </div>
+</section>
+
+<footer>
+  <b>创世台</b> · www.example.com
+</footer>
+
+<script>
+  // 滚动浮现
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  const $ = id => document.getElementById(id);
+
+  const yaoName = $('yaoName');
+  function yaoGate() {
+    const t = $('wizTipB');
+    const nm = (yaoName.value || '').trim();
+    const ct = ($('yaoContact').value || '').trim();
+    if (!ct) { t.textContent = '先留个联系方式（手机号或微信号）——落户后管家入册，开蒙免费。'; t.classList.remove('ok'); return; }
+    $('yaoGo').disabled = true;
+    t.textContent = '落户中……管家入册留档。'; t.classList.remove('ok');
+    fetch('/api/genesis_lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contact: ct, name: nm, yao: ($('skYao').value || '').trim(),
+                               world_desc: ($('skDesc').value || '').trim() }) })
+      .then(r => r.json())
+      .then(j => {
+        if (j.ok) {
+          try { localStorage.setItem('g_contact', ct); } catch (e) {}
+          t.innerHTML = '✅ 管家「' + (nm || '未命名') + '」已入册，开蒙免费额度已生效——'
+            + '<a href="/genesis_school#teacher" style="color:#6ee7b7;text-decoration:underline">让创世先生领你安家 →</a>';
+          t.classList.add('ok');
+        }
+        else { t.textContent = j.error || '落户失败，请稍后再试。'; }
+      })
+      .catch(() => { t.textContent = '网络打了个盹，请稍后再试。'; })
+      .finally(() => { $('yaoGo').disabled = false; });
+  }
+  $('yaoGo').onclick = yaoGate;
+  yaoName.addEventListener('keydown', e => { if (e.key === 'Enter') yaoGate(); });
+
+  // 图卡打字机：一行一句，打满正好填满图片（dataset.full 动态可换，如选妖换文案）
+  document.querySelectorAll('.t-img, .yao-big, .mosaic-panel').forEach(card => {
+    const span = card.querySelector('.t-cap span, .mosaic-word small');
+    if (!span) return;
+    span.dataset.full = span.textContent;
+    let tm = null;
+    card.addEventListener('mouseenter', () => {
+      clearInterval(tm);
+      const full = span.dataset.full.replace(/。/g, '。\n').replace(/——/g, '——\n');
+      span.textContent = '';
+      let i = 0;
+      tm = setInterval(() => {
+        span.textContent = full.slice(0, ++i);
+        if (i >= full.length) clearInterval(tm);
+      }, 48);
+    });
+    card.addEventListener('mouseleave', () => { clearInterval(tm); span.textContent = span.dataset.full; });
+  });
+
+  // 聊天窗 · 开工画图（示例气泡点击填入；落户气泡图成后现身；不再自动演示抢话）
+  const DEMO = '凌晨五点的面包房，炉火刚点亮，第一位客人是只早起的猫。';
+  function grow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  $('skDesc').addEventListener('input', () => grow($('skDesc')));
+  function escH(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function bot(html) {
+    const d = document.createElement('div');
+    d.className = 'msg bot';
+    d.innerHTML = html;
+    $('chatLog').insertBefore(d, $('leadBubble'));
+    $('chatLog').scrollTop = 1e6;
+    return d;
+  }
+  function sayUser(t) {
+    const d = document.createElement('div');
+    d.className = 'msg user';
+    d.textContent = t;
+    $('chatLog').insertBefore(d, $('leadBubble'));
+    $('chatLog').scrollTop = 1e6;
+  }
+  var curUrl = '';
+  function gOk(btn, url) {
+    btn.textContent = '验收中……';
+    fetch('/api/genesis_worklog', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'accept', url: url,
+                               contact: (function(){try{return localStorage.getItem('g_contact')||''}catch(e){return ''}})(),
+                               note: '先生建站台账·验收定稿' }) })
+      .then(r => r.json())
+      .then(j => { btn.textContent = j.ok ? '已验收 ✓' : '验收失败'; if (j.ok) btn.style.color = '#6ee7b7'; })
+      .catch(() => { btn.textContent = '验收失败'; });
+  }
+  function setCanvas(url) {
+    curUrl = url;
+    const img = $('skFigImg');
+    img.src = url; img.hidden = false;
+    $('canvasEmpty').hidden = true;
+    $('canvasFoot').hidden = false;
+    $('gDl').href = url;
+    $('gAcc').textContent = '验收定稿'; $('gAcc').style.color = '';
+    $('gAcc').onclick = function () { gOk($('gAcc'), url); };
+    Array.prototype.forEach.call(document.querySelectorAll('.fcell'), function (f) {
+      f.classList.toggle('on', f.getAttribute('data-url') === url);
+    });
+  }
+  // ===== 专业模式（A1111 式：管家/画幅/氛围/种子）=====
+  var P = { aspect: '4:3', mood: '', course: 0 };
+  var lastRun = null;
+  function applyAspect() {
+    $('skFig').style.aspectRatio = ({ '4:3': '4/3', '16:9': '16/9', '3:4': '3/4' })[P.aspect] || '4/3';
+  }
+  function wireChips(attr, fn) {
+    const chips = document.querySelectorAll('[data-' + attr + ']');
+    chips.forEach(c => c.addEventListener('click', function () {
+      chips.forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      fn(c.getAttribute('data-' + attr));
+    }));
+  }
+  wireChips('yao', v => { $('skYao').value = v; });
+  wireChips('aspect', v => { P.aspect = v; applyAspect(); });
+  wireChips('mood', v => { P.mood = v; });
+  $('proTgl').onclick = function () {
+    const p = $('proPanel');
+    p.hidden = !p.hidden;
+    this.classList.toggle('on', !p.hidden);
+    this.textContent = p.hidden ? '专业模式' : '收起参数';
+  };
+  $('pClr').onclick = function () { $('skSeed').value = ''; };
+  function setBusy(b) { $('canvasBusy').hidden = !b; }
+  // 胶片条：最近 5 张，点击回看
+  function filmAdd(url) {
+    const s = $('filmStrip');
+    if (s.querySelector('[data-url="' + url + '"]')) return;
+    const b = document.createElement('button');
+    b.className = 'fcell'; b.type = 'button'; b.setAttribute('data-url', url);
+    b.innerHTML = '<img src="' + url + '" alt="历史图">';
+    b.onclick = function () { setCanvas(url); };
+    s.prepend(b);
+    while (s.children.length > 5) s.removeChild(s.lastChild);
+  }
+  // 学堂进度：课程练习出图即记修完（localStorage + 入口卡回显）
+  function schoolList() { try { return JSON.parse(localStorage.getItem('school_done') || '[]'); } catch (e) { return []; } }
+  function schoolDone(n) {
+    const l = schoolList();
+    if (l.indexOf(n) < 0) { l.push(n); try { localStorage.setItem('school_done', JSON.stringify(l)); } catch (e) {} }
+    renderSchoolCard();
+  }
+  function renderSchoolCard() {
+    const el = $('scProg');
+    if (el) el.textContent = '已修 ' + schoolList().length + '/5 课——一句话的加减法 · 种子锁家 · 选妖一致 · 画幅构图 · 氛围光影';
+  }
+  renderSchoolCard();
+  function skGo() {
+    const st = $('skStatus');
+    const desc = ($('skDesc').value || '').trim();
+    if (!desc) { st.textContent = '先写一句你的家。'; return; }
+    lastRun = { desc: desc, figure: ($('skYao').value || '').trim(),
+                aspect: P.aspect, mood: P.mood, seed: ($('skSeed').value || '').trim() };
+    sayUser(desc);
+    st.textContent = '';
+    bot('分身开工：算力绘制中……约几秒。');
+    $('skGo').disabled = true;
+    setBusy(true);
+    fetch('/api/sketch', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ desc: desc, figure: lastRun.figure,
+                               aspect: lastRun.aspect, mood: lastRun.mood,
+                               seed: lastRun.seed || undefined,
+                               contact: (function(){try{return localStorage.getItem('g_contact')||''}catch(e){return ''}})() }) })
+      .then(r => r.json())
+      .then(j => {
+        if (j.err === 'quota') { bot('免费额度（' + j.limit + ' 张）已用完——注册后继续出图。'); return; }
+        if (!j.ok) throw new Error(j.err || '生成失败');
+        setCanvas(j.url);
+        filmAdd(j.url);
+        bot('概念图出炉（额度 ' + (j.used || '') + '/' + (j.limit || '') + '）'
+          + (j.seed ? '——本次 seed ' + j.seed + '，填进专业模式可复现这个家。' : '')
+          + '手痒就改一句再画。');
+        if (P.course) schoolDone(P.course);
+        const lb = $('leadBubble');
+        if (lb.hidden) { lb.hidden = false; $('chatLog').scrollTop = 1e6; }
+      })
+      .catch(e => { bot('生成失败：' + escH(e.message) + '（原型期算力偶有休息，再试一次）'); })
+      .finally(() => { $('skGo').disabled = false; setBusy(false); });
+    $('skDesc').value = ''; grow($('skDesc'));
+  }
+  $('skGo').onclick = skGo;
+  $('skDesc').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); skGo(); } });
+  $('gAgain').onclick = function () {
+    if (!lastRun) { bot('还没画过——先写一句你的家。'); return; }
+    $('skDesc').value = lastRun.desc; grow($('skDesc'));
+    $('skSeed').value = '';
+    skGo();
+  };
+  $('chatEg').onclick = function () {
+    $('skDesc').value = DEMO; grow($('skDesc')); $('skDesc').focus();
+    this.disabled = true;
+  };
+  // 学堂练习深链：/?course=N&desc=…&seed=…&aspect=…&mood=…&figure=…
+  (function () {
+    const q = new URLSearchParams(location.search);
+    const course = parseInt(q.get('course') || '0', 10) || 0;
+    if (q.get('desc')) { $('skDesc').value = q.get('desc').slice(0, 60); grow($('skDesc')); }
+    if (q.get('seed')) $('skSeed').value = q.get('seed');
+    const preset = function (attr, val, apply) {
+      document.querySelectorAll('[data-' + attr + ']').forEach(function (c) {
+        c.classList.toggle('on', c.getAttribute('data-' + attr) === val);
+      });
+      apply(val);
+    };
+    if (q.get('aspect')) preset('aspect', q.get('aspect'), v => { P.aspect = v; applyAspect(); });
+    if (q.get('mood')) preset('mood', q.get('mood'), v => { P.mood = v; });
+    if (q.get('figure')) preset('yao', q.get('figure'), v => { $('skYao').value = v; });
+    if (course) {
+      P.course = course;
+      if ($('proPanel').hidden) { $('proPanel').hidden = false; $('proTgl').classList.add('on'); $('proTgl').textContent = '收起参数'; }
+      bot('来自创世学堂第 ' + course + ' 课的练习——参数已备好，改一句就开工。');
+    }
+  })();
+  // 历史出图：进胶片条 + 最新一张上画框（items[0]=最新）
+  fetch('/api/gallery').then(r => r.json()).then(j => {
+    const its = (j.items || []).slice(0, 5);
+    its.forEach(it => { if (it.url) filmAdd(it.url); });
+    if (its.length && its[0].url) setCanvas(its[0].url);
+  }).catch(() => {});
+</script>
+</body>
+</html>

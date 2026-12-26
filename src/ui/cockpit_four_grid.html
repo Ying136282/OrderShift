@@ -1,0 +1,890 @@
+<!--
+  origin: winner234/公署驾驶舱_四格样稿_v1.2.html · washed per OS-2026-12-23-01 §8
+  wash notes: comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>治理驾驶舱 · 四格 v1.0（三厅一书房）</title>
+<!-- 纯只读投影：唯一数据源=cockpit_data.js（window.COCKPIT_DATA），零 fetch 零写口 -->
+<style>
+:root{
+  --bg:#0e1420; --panel:#151d2c; --panel2:#1a2436; --line:#2a3850;
+  --tx:#dce6f5; --tx2:#8fa2bd; --tx3:#5f7292;
+  --blue:#4f8ef7; --green:#3ecf8e; --amber:#f0b454; --red:#f26d6d; --purple:#a78bfa; --cyan:#53c2d6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* 顶栏 */
+#topbar{display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex:0 0 auto}
+#topbar .logo{font-size:16px;font-weight:700;letter-spacing:1px}
+#topbar .tag{font-size:11px;color:var(--tx2);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
+#zong{flex:1;color:var(--tx2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gen{color:var(--tx3);font-size:11px;flex:0 0 auto}
+/* 四格 */
+#grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;padding:8px;min-height:0}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pane-h{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--panel2);flex:0 0 auto}
+.pane-h .ico{font-size:15px}
+.pane-h .name{font-weight:700;font-size:13px}
+.pane-h .role{font-size:10px;color:var(--tx2)}
+.pane-h .chips{margin-left:auto;display:flex;gap:6px}
+.chip{font-size:10px;border-radius:9px;padding:1px 8px;border:1px solid var(--line);color:var(--tx2);white-space:nowrap}
+.chip.g{color:var(--green);border-color:rgba(62,207,142,.4)}
+.chip.a{color:var(--amber);border-color:rgba(240,180,84,.4)}
+.chip.r{color:var(--red);border-color:rgba(242,109,109,.4)}
+.chip.b{color:var(--blue);border-color:rgba(79,142,247,.4)}
+.pane-b{flex:1;overflow:auto;padding:8px 12px;min-height:0}
+.pane-b::-webkit-scrollbar{width:6px}
+.pane-b::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.sec{margin-bottom:10px}
+.sec-t{font-size:11px;color:var(--tx3);margin-bottom:5px;letter-spacing:1px}
+/* 行卡 */
+.row{display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);margin-bottom:5px;font-size:12px}
+.row .meta{color:var(--tx3);font-size:10px;white-space:nowrap;flex:0 0 auto;padding-top:1px}
+.row .txt{flex:1;min-width:0;word-break:break-all;color:var(--tx)}
+.row .txt.dim{color:var(--tx2)}
+.idtag{font-size:10px;color:var(--cyan);white-space:nowrap;flex:0 0 auto}
+.stchip{font-size:10px;border-radius:8px;padding:0 7px;white-space:nowrap;flex:0 0 auto}
+.st-done{color:var(--green);border:1px solid rgba(62,207,142,.35)}
+.st-run{color:var(--blue);border:1px solid rgba(79,142,247,.35)}
+.st-wait{color:var(--amber);border:1px solid rgba(240,180,84,.35)}
+.st-halt{color:var(--red);border:1px solid rgba(242,109,109,.35)}
+.st-unk{color:var(--tx2);border:1px solid var(--line)}
+/* 批红台 */
+.seal-btns{display:flex;gap:8px;margin-top:6px}
+.seal-btn{flex:1;padding:6px 0;text-align:center;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--tx2)}
+.seal-btn.ok{color:var(--green);border-color:rgba(62,207,142,.45)}
+.seal-btn.no{color:var(--red);border-color:rgba(242,109,109,.45)}
+.seal-btn.hold{color:var(--amber);border-color:rgba(240,180,84,.45)}
+.seal-btn:hover{filter:brightness(1.25)}
+/* 象限 tabs */
+.quad-tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.quad-tab{font-size:11px;padding:3px 10px;border:1px solid var(--line);border-radius:12px;color:var(--tx2);cursor:pointer;background:var(--panel2)}
+.quad-tab.on{color:var(--cyan);border-color:rgba(83,194,214,.5)}
+/* 指令卡弹层 */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
+#modal.show{display:flex}
+#modal .card{width:520px;max-width:92vw;max-height:78vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+#modal h3{font-size:14px;margin-bottom:10px;color:var(--cyan)}
+#modal textarea{width:100%;height:180px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;resize:vertical}
+#modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#modal button{padding:5px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);cursor:pointer;font-size:12px}
+#modal button.pri{color:var(--cyan);border-color:rgba(83,194,214,.5)}
+.empty{color:var(--tx3);font-size:11px;padding:8px;text-align:center}
+.hint{font-size:10px;color:var(--tx3);margin-top:6px}
+</style>
+<style>
+/* ── K17 对话层 v1.1（只加段 · GD-2026-12-21-14 · 既有投影样式段逐字不动）── */
+.chat{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.chat .msg{max-width:96%;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.chat .msg.me{border-color:rgba(79,142,247,.45);align-self:flex-end;background:rgba(79,142,247,.08)}
+.chat .msg.ai{border-color:rgba(62,207,142,.35);align-self:flex-start}
+.chat .msg.err{border-color:rgba(242,109,109,.5);color:var(--red);align-self:flex-start}
+.chat .meta{font-size:10px;color:var(--tx3);margin-top:2px}
+.chatbar{display:flex;gap:6px;margin-bottom:8px}
+.chatbar input{flex:1;min-width:0;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px}
+.chatbar button{padding:5px 12px;border-radius:6px;border:1px solid rgba(79,142,247,.5);background:var(--panel2);color:var(--blue);cursor:pointer;font-size:12px;flex:0 0 auto}
+.chatbar button:disabled{opacity:.5;cursor:not-allowed}
+.stream-cursor::after{content:"▍";color:var(--blue);animation:k17blink 1s steps(1) infinite}
+@keyframes k17blink{50%{opacity:0}}
+</style>
+<style id="k19-css">
+/* ── K19 v1.2 层（GD-2026-12-23-01 · 只加段 · v1.1 底本逐字不动）── */
+#ovl{position:fixed;inset:0;z-index:60;display:none}
+#ovl.show{display:block}
+#ovl .kshade{position:absolute;inset:0;background:#000a}
+#ovl.dockleft .kshade,#ovl.dock .kshade{background:transparent;pointer-events:none}
+#ovl .kbox{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px #000a;resize:both;min-width:280px;min-height:160px;max-width:96vw;max-height:92vh}
+#ovl.dockleft .kbox{top:44px;bottom:6px;left:6px;width:clamp(250px,30vw,480px);height:auto}
+#ovl.dock .kbox{top:44px;bottom:6px;right:6px;width:clamp(250px,30vw,480px);height:auto}
+#ovl.modal .kbox{top:50%;left:50%;transform:translate(-50%,-50%);width:min(980px,92vw);height:min(620px,86vh)}
+#ovl .kbox .khd{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--panel2);flex:0 0 auto;flex-wrap:wrap}
+#ovl .kbox .khd b{font-size:13px}
+#ovl .kbox .khd .kconst{font-size:10px;color:var(--tx3)}
+#ovl .kbox .kbd{flex:1;display:flex;min-height:0;overflow:hidden}
+#ovl .kbox .kbd.col{flex-direction:column;overflow:auto}
+#ovl iframe{flex:1;width:100%;height:100%;border:0;background:#fff}
+.kbtn{font-size:11px;padding:3px 10px;border:1px solid var(--line);border-radius:12px;color:var(--tx2);cursor:pointer;background:var(--panel2);white-space:nowrap}
+.kbtn.on{color:var(--cyan);border-color:rgba(83,194,214,.5)}
+.kbtn.pri{color:var(--blue);border-color:rgba(79,142,247,.5)}
+.kbtn.warn{color:var(--amber);border-color:rgba(240,180,84,.5)}
+.kbtn.stop{color:var(--red);border-color:rgba(242,109,109,.5)}
+.kdivider{width:6px;cursor:col-resize;background:var(--line);flex:0 0 auto}
+.kpanel{width:280px;flex:0 0 auto;overflow:auto;padding:8px;border-left:1px solid var(--line);background:var(--panel2);font-size:12px}
+.drow{display:flex;gap:8px;padding:4px 6px;border-bottom:1px dashed var(--line);font-size:12px;align-items:flex-start}
+.drow .k{color:var(--tx3);white-space:nowrap;flex:0 0 auto;min-width:74px}
+.drow .a{flex:1;min-width:0;word-break:break-all}
+.drow.dim .a{color:var(--tx2)}
+.hatgrp{margin:6px 0}
+.hatgrp .ht{font-size:11px;color:var(--cyan);margin:4px 0 3px}
+.pane-h{cursor:grab}
+.pane.dragging{opacity:.5;outline:1px dashed var(--cyan)}
+.kfoot{font-size:10px;color:var(--tx3);padding:6px 12px;border-top:1px solid var(--line);margin-top:auto}
+@media(max-width:900px){#ovl.dock .kbox,#ovl.dockleft .kbox{width:46vw;min-width:210px;top:38px}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="logo">治理驾驶舱 · 四格</span>
+  <span class="tag">三厅一书房</span>
+  <span class="tag">只读投影 · 法是内核</span>
+  <span id="zong">—</span>
+  <span id="gen">—</span>
+</div>
+
+<div id="grid">
+  <!-- 左上 议事厅 -->
+  <div class="pane" id="pane-yiting">
+    <div class="pane-h"><span class="ico">🏛️</span><span class="name">议事厅</span><span class="role">立法权 · 议长席</span><span class="chips" id="yt-chips"></span></div>
+    <div class="pane-b">
+      <div class="sec"><div class="sec-t">候批清单（议事厅）</div><div id="yt-pending"></div></div>
+      <div class="sec"><div class="sec-t">议事录（最近）</div><div id="yt-conv"></div></div>
+    </div>
+  </div>
+
+  <!-- 右上 书房 -->
+  <div class="pane" id="pane-shufang">
+    <div class="pane-h"><span class="ico">📚</span><span class="name">书房</span><span class="role">主权 · 家主</span><span class="chips" id="sf-chips"></span></div>
+    <div class="pane-b">
+      <div class="sec"><div class="sec-t">批红台（书房候批）</div><div id="sf-pending"></div><div class="hint">三键=预填指令卡（零写口·批红凭总统令走批红闸）</div></div>
+      <div class="sec"><div class="sec-t">主权台账（本月最近记录）</div><div id="su-ledger"></div></div>
+      <div class="sec"><div class="sec-t">意向簿（候议 · 指针通议事厅待议清单）</div><div id="su-intents"></div><div class="hint">登记口=tools/书房查询席.py --intent（唯一写口·书房不通执行厅）</div></div>
+    </div>
+  </div>
+
+  <!-- 左下 执行厅 -->
+  <div class="pane" id="pane-zhixing">
+    <div class="pane-h"><span class="ico">⚙️</span><span class="name">执行厅</span><span class="role">执行权 · 机械岗</span><span class="chips" id="zx-chips"></span></div>
+    <div class="pane-b">
+      <div class="quad-tabs" id="hat-tabs">
+        <span class="quad-tab on" data-hat="all">全部帽</span>
+      </div>
+      <div class="quad-tabs" id="quad-tabs">
+        <span class="quad-tab on" data-q="all">全部象限</span>
+        <span class="quad-tab" data-q="速办单" title="工单 · 有终点×短">速办单</span>
+        <span class="quad-tab" data-q="长程工单" title="工单 · 有终点×长">长程工单</span>
+        <span class="quad-tab" data-q="定时巡检班" title="巡单 · 常设×短节拍">定时巡检班</span>
+        <span class="quad-tab" data-q="常驻值守班" title="值班 · 常设×长驻">常驻值守班</span>
+      </div>
+      <div id="zx-tickets"></div>
+    </div>
+  </div>
+
+  <!-- 右下 监察室 -->
+  <div class="pane" id="pane-jiancha">
+    <div class="pane-h"><span class="ico">🔍</span><span class="name">监察室</span><span class="role">监察权 · 对账板</span><span class="chips" id="jc-chips"></span></div>
+    <div class="pane-b">
+      <div class="sec"><div class="sec-t">回单三形对账（卡点/终止标红不消失）</div><div id="jc-forms"></div></div>
+      <div class="sec"><div class="sec-t">房态对账（异常行标红）</div><div id="jc-rooms"></div></div>
+      <div class="sec"><div class="sec-t">写口留痕（最近过闸/拒收）</div><div id="jc-trace"></div></div>
+      <div class="sec"><div class="sec-t">审计报表</div><div id="jc-reports"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 指令卡弹层（预填只读通道·零写口） -->
+<div id="modal">
+  <div class="card">
+    <h3 id="md-title">指令卡</h3>
+    <textarea id="md-text" readonly></textarea>
+    <div class="hint">本卡为会话窗预填稿（复制即用），驾驶舱本体零写口；批红/呈批一律走批红闸与总统令留痕。</div>
+    <div class="acts"><button id="md-copy">复制全文</button><button class="pri" id="md-close">关闭</button></div>
+  </div>
+</div>
+
+<!-- K19 v1.2 件1 统一弹层（十六格 #ovl 同款三态移植 · 零写口只读 · GD-2026-12-23-01） -->
+<div id="ovl"><div class="kshade"></div><div class="kbox" id="kobox"></div></div>
+
+<script src="cockpit_data.js"></script>
+<script>
+"use strict";
+const D = window.COCKPIT_DATA || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("zong").textContent = D.zong || "—";
+$("gen").textContent = "投影时刻 " + (D.generated || "—");
+
+/* ---------- 通用 ---------- */
+function stClass(st){
+  const s = String(st||"");
+  if (s.includes("销")||s.includes("办结")||s.includes("已")) return "st-done";
+  if (s.includes("施工")||s.includes("在途")||s.includes("占号")||s.includes("进行")) return "st-run";
+  if (s.includes("候")||s.includes("待")) return "st-wait";
+  if (s.includes("冻结")||s.includes("废止")||s.includes("受阻")||s.includes("停")) return "st-halt";
+  return "st-unk";
+}
+function showCard(title, text){
+  $("md-title").textContent = title;
+  $("md-text").value = text;
+  $("modal").classList.add("show");
+}
+$("md-close").onclick = () => $("modal").classList.remove("show");
+$("md-copy").onclick = () => { const t=$("md-text"); t.removeAttribute("readonly"); t.select(); document.execCommand("copy"); t.setAttribute("readonly",""); $("md-copy").textContent="已复制"; setTimeout(()=>$("md-copy").textContent="复制全文",1200); };
+
+/* ---------- 左上 议事厅 ---------- */
+(function(){
+  const pend = (D.pending_items && D.pending_items.rows || []).filter(r => (r["候于何席"]||"").includes("议事厅"));
+  const hs = D.hall_summary || {};
+  $("yt-chips").innerHTML =
+    '<span class="chip b">当班 '+(hs["当班"]??"—")+'</span>' +
+    '<span class="chip">常驻 '+(hs["常驻"]??"—")+'</span>' +
+    '<span class="chip a">候批 '+(hs["候批"]??"—")+'</span>' +
+    '<span class="chip '+(hs["异常"]>0?"r":"g")+'">异常 '+(hs["异常"]??0)+'</span>';
+  $("yt-pending").innerHTML = pend.length ? pend.slice(0,8).map(r =>
+    '<div class="row"><span class="idtag">'+esc(r["单号"])+'</span><span class="txt">'+esc(r["事由"])+'</span><span class="meta">'+esc(r["时刻"]||"")+'</span></div>'
+  ).join("") : '<div class="empty">议事厅无候批</div>';
+  const conv = (D.conv && D.conv.r1 || []);
+  $("yt-conv").innerHTML = conv.length ? conv.slice(-5).reverse().map(c =>
+    '<div class="row"><span class="meta">'+esc(c.day||"")+'</span><span class="txt dim">'+esc((c.t||"").slice(0,160))+'</span></div>'
+  ).join("") : '<div class="empty">暂无议事录</div>';
+})();
+
+/* ---------- 右上 书房 ---------- */
+(function(){
+  const pend = (D.pending_items && D.pending_items.rows || []).filter(r => (r["候于何席"]||"").includes("书房"));
+  $("sf-chips").innerHTML = '<span class="chip a">书房候批 '+pend.length+'</span>';
+  const sealBtn = (k, cls, extra) => '<span class="seal-btn '+cls+'" data-k="'+k+'" '+extra+'>'+k+'</span>';
+  const wrap = $("sf-pending");
+  if (!pend.length) {
+    wrap.innerHTML = '<div class="empty">书房候批 0 项（与台账一致 · 空态如实零编造）</div>' +
+      '<div class="row"><span class="idtag">—</span><span class="txt dim">候批台空态</span>' +
+      '<span class="seal-btns" style="margin:0">' + sealBtn("准","ok","data-empty=1") + sealBtn("驳","no","data-empty=1") + sealBtn("缓","hold","data-empty=1") + '</span></div>';
+    wrap.querySelectorAll(".seal-btn[data-empty]").forEach(b => b.onclick = () =>
+      showCard("批红指令卡（书房 · 空态）", "书房候批台账当前为 0 项，三键无裁决对象。\n本卡为空态自检卡：批红台结构在位、三键可用；候批项到台后本口自动接真数据（零写口·批红走批红闸）。"));
+  }
+  else {
+    wrap.innerHTML = pend.slice(0,6).map((r,i) =>
+      '<div class="row"><span class="idtag">'+esc(r["单号"])+'</span><span class="txt">'+esc(r["事由"])+'</span>' +
+      '<span class="stchip st-wait">候批</span>' +
+      '<span class="seal-btns" style="margin:0">' +
+      '<span class="seal-btn ok" data-k="准" data-i="'+i+'">准</span>' +
+      '<span class="seal-btn no" data-k="驳" data-i="'+i+'">驳</span>' +
+      '<span class="seal-btn hold" data-k="缓" data-i="'+i+'">缓</span></span></div>'
+    ).join("");
+    wrap.querySelectorAll(".seal-btn").forEach(b => b.onclick = () => {
+      const r = pend[+b.dataset.i];
+      showCard("批红指令卡（书房 · 预填稿）",
+        "〔书房批红指令 · 预填稿·零写口〕\n事项：" + (r["单号"]||"") + " " + (r["事由"]||"") +
+        "\n裁决：总裁决键「" + b.dataset.k + "」\n裁决人：家主（总统令·批红闸留痕）\n时刻：" + (r["时刻"]||"") +
+        "\n通道：本卡仅预填，落地一律走批红闸机械递案（D1 批红即触发）。");
+    });
+  }
+  const led = (D.su_ledger && D.su_ledger.records || []);
+  $("su-ledger").innerHTML = led.length ? led.slice(-5).reverse().map(r =>
+    '<div class="row"><span class="meta">'+esc(r.day||"")+'</span><span class="txt dim">'+esc((r.task||"").slice(0,140))+'</span></div>'
+  ).join("") : '<div class="empty">主权台账本月暂无记录</div>';
+  const intents = (D.su_intents && D.su_intents.rows || []);
+  $("su-intents").innerHTML = intents.length ? intents.slice(-5).reverse().map(r =>
+    '<div class="row"><span class="stchip st-wait">'+esc(r["状态"]||"候议")+'</span>' +
+    '<span class="txt dim">'+esc(r["意向"]||"")+'</span>' +
+    '<span class="meta" title="'+esc(r["指针"]||"")+'">→议事厅待议</span></div>'
+  ).join("") : '<div class="empty">意向簿空（登记口=书房查询席 --intent）</div>';
+})();
+
+/* ---------- 左下 执行厅（帽分栏·象限真筛·真源35 ticket_hats） ---------- */
+(function(){
+  const hats = (D.ticket_hats && D.ticket_hats.map) || {};
+  const seen = {}, cards = [];
+  (D.causal_edges && D.causal_edges.edges || []).forEach(e => {
+    const id = e["下游"];
+    if (!/^GD-/.test(id||"") || seen[id]) return;
+    seen[id] = true;
+    const h = hats[id] || {帽主:"未挂帽", 帽副:"—", 象限:"候定"};
+    cards.push({id, st: e["下游状态"]||"—", hat: h.帽主, sub: h.帽副, quad: h.象限});
+  });
+  const rooms = D.rooms_panel || {};
+  const zx = rooms["r2"] || {};
+  $("zx-chips").innerHTML =
+    '<span class="chip b">在途 '+(zx["在途"]??0)+'</span>' +
+    '<span class="chip '+(zx["异常"]>0?"r":"g")+'">异常 '+(zx["异常"]??0)+'</span>' +
+    '<span class="chip a">候批 '+(zx["候批数"]??0)+'</span>' +
+    '<span class="chip">挂帽 '+ (D.ticket_hats? D.ticket_hats.count : 0) +'</span>';
+  // 帽分栏（按帽主聚合·帽只做路由与归档索引不管权限）
+  const hatSet = [...new Set(cards.map(c=>c.hat))];
+  const hatTabs = $("hat-tabs");
+  hatSet.slice(0,10).forEach(h => {
+    const s = document.createElement("span");
+    s.className = "quad-tab"; s.dataset.hat = h; s.textContent = h;
+    s.onclick = () => { curHat = h; hatTabs.querySelectorAll(".quad-tab").forEach(x=>x.classList.remove("on")); s.classList.add("on"); render(); };
+    hatTabs.appendChild(s);
+  });
+  let curHat = "all";
+  hatTabs.querySelectorAll(".quad-tab")[0].onclick = () => { curHat="all"; hatTabs.querySelectorAll(".quad-tab").forEach(x=>x.classList.remove("on")); hatTabs.querySelector("[data-hat=all]").classList.add("on"); render(); };
+  let curQ = "all";
+  document.querySelectorAll("#quad-tabs .quad-tab").forEach(t => t.onclick = () => {
+    document.querySelectorAll("#quad-tabs .quad-tab").forEach(x=>x.classList.remove("on"));
+    t.classList.add("on"); curQ = t.dataset.q; render();
+  });
+  const render = () => {
+    const list = cards.filter(c => (curHat==="all"||c.hat===curHat) && (curQ==="all"||c.quad===curQ));
+    $("zx-tickets").innerHTML = list.length ? list.slice(0,14).map(c =>
+      '<div class="row"><span class="idtag">'+esc(c.id)+'</span>' +
+      '<span class="chip" style="margin:0">'+esc(c.hat)+(c.sub&&c.sub!=="—"?'·'+esc(c.sub):'')+'</span>' +
+      '<span class="txt dim">'+esc(c.quad)+'</span>' +
+      '<span class="stchip '+stClass(c.st)+'">'+esc(c.st)+'</span></div>'
+    ).join("") : '<div class="empty">该帽×象限组合暂无工单（帽列候补行）</div>';
+  };
+  render();
+})();
+
+/* ---------- 右下 监察室 ---------- */
+(function(){
+  /* 回单三形（真源33 receipt_forms·卡点/终止标红不消失·凭据行同落） */
+  const rf = D.receipt_forms || {};
+  const fRow = (r, red) => '<div class="row" style="'+(red?'border-color:rgba(242,109,109,.55);':'')+'">' +
+    '<span class="idtag">'+esc(r["单号"]||r["编号"]||"")+'</span>' +
+    '<span class="stchip '+(red?"st-halt":"st-done")+'">'+esc(r["状态"]||r["类型"]||"")+'</span>' +
+    '<span class="txt dim">'+esc(r["事由"]||r["口名"]||"")+'</span>' +
+    '<span class="meta">'+esc(r["时刻"]||"")+'</span></div>';
+  const blocked = (rf["受阻"]||[]).length + (rf["终止"]||[]).length + (rf["凭据行"]||[]).length;
+  $("jc-forms").innerHTML =
+    '<div class="row"><span class="stchip st-done">成功 '+ (rf["成功"]||[]).length +'</span>' +
+    '<span class="stchip st-halt">受阻 '+ (rf["受阻"]||[]).length +'</span>' +
+    '<span class="stchip st-halt">终止 '+ (rf["终止"]||[]).length +'</span>' +
+    '<span class="stchip st-wait">凭据行 '+ (rf["凭据行"]||[]).length +'</span></div>' +
+    ((rf["受阻"]||[]).slice(0,4).map(r=>fRow(r,true)).join("")) +
+    ((rf["终止"]||[]).slice(0,4).map(r=>fRow(r,true)).join("")) +
+    ((rf["凭据行"]||[]).slice(-6).reverse().map(r=>fRow(r,true)).join("")) +
+    (blocked===0 ? '<div class="empty">零受阻零终止（空态如实）</div>' : '');
+
+  const rooms = D.rooms_panel || {};
+  const rows = Object.keys(rooms).sort().map(k => ({k, ...rooms[k]}));
+  const bad = rows.filter(r => (r["异常"]||0) > 0).length;
+  $("jc-chips").innerHTML =
+    '<span class="chip">房 ' + rows.length + '</span>' +
+    '<span class="chip '+(bad>0?"r":"g")+'">异常房 ' + bad + '</span>';
+  $("jc-rooms").innerHTML = rows.map(r =>
+    '<div class="row" style="'+((r["异常"]||0)>0?'border-color:rgba(242,109,109,.55);':'')+'">' +
+    '<span class="idtag">'+esc(r.k)+'</span><span class="txt">'+esc(r["房名"])+'</span>' +
+    '<span class="meta">流 '+ (r["今日流水数"]??0) +' · 在途 '+ (r["在途"]??0) +' · 候批 '+ (r["候批数"]??0) +'</span>' +
+    '<span class="stchip '+((r["异常"]||0)>0?"st-halt":"st-done")+'">异常 '+ (r["异常"]??0) +'</span></div>'
+  ).join("");
+  const traces = [];
+  Object.keys(D.tool_trace || {}).forEach(room => (D.tool_trace[room]||[]).forEach(t => traces.push({...t, 房号: room})));
+  traces.sort((a,b) => String(b["时刻"]||"").localeCompare(String(a["时刻"]||"")));
+  $("jc-trace").innerHTML = traces.length ? traces.slice(0,8).map(t =>
+    '<div class="row"><span class="meta">'+esc(t["时刻"]||"")+'</span>' +
+    '<span class="idtag">'+esc(t["房号"]||t["房"]||"")+'·'+esc(t["口名"]||"")+'</span>' +
+    '<span class="txt dim">'+esc((t["动词"]||"")+" → "+(t["结果"]||""))+'</span>' +
+    '<span class="stchip '+((t["结果"]||"")==="拒绝"?"st-halt":"st-done")+'">'+esc(t["结果"]||"—")+'</span></div>'
+  ).join("") : '<div class="empty">暂无闸流水</div>';
+  const reps = D.reports || [];
+  $("jc-reports").innerHTML = reps.length ? reps.slice(-5).reverse().map(r =>
+    '<div class="row"><span class="meta">'+esc(r.day||"")+'</span><span class="txt dim">'+esc(r.t||"")+'</span></div>'
+  ).join("") : '<div class="empty">暂无报表</div>';
+})();
+</script>
+<script>
+/* ---------- K17 对话层 v1.1（GD-2026-12-21-14 · 只加段 · 既有投影段逐字不动）----------
+   纪律红线：零写口——本段不发任何写口字段、不触批红点准口（同名字面零出现）；批红仍走批复台预填稿（v1.0 既有段零改动）。
+   议事厅窗=POST /ask_stream（SSE·MT-08 三型 delta/done/error·档位2 强模型 proxy 侧查表路由）；
+   书房窗=POST /ask 只读问答 JSON（room=r14·检索留痕读口检索流水·命中为空如实回空）。
+   同源相对根路径调用（NPM 6.conf 既有路由直通 8096），凭据全在 proxy 侧——前端零钥值零密钥。 */
+(function(){
+  /* 顶栏版本标（纯加） */
+  var ver = document.createElement("span");
+  ver.className = "tag";
+  ver.textContent = "对话层 v1.1 · K17";
+  ver.title = "K17 四格对话接入单 · 零后端新增（复用 /ask_stream 与 /ask 既有口·零写口）";
+  document.getElementById("topbar").appendChild(ver);
+
+  function scrollBox(box){ var pb = box.closest(".pane-b"); if (pb) pb.scrollTop = pb.scrollHeight; }
+  function addMsg(box, cls, text, meta){
+    var m = document.createElement("div");
+    m.className = "msg " + cls;
+    m.textContent = text || "";
+    if (meta){ var s = document.createElement("div"); s.className = "meta"; s.textContent = meta; m.appendChild(s); }
+    box.appendChild(m); scrollBox(box); return m;
+  }
+  function finish(m, cls, text, meta){
+    m.classList.remove("stream-cursor");
+    m.className = "msg " + cls;
+    m.textContent = text || "（空答如实）";
+    if (meta){ var s = document.createElement("div"); s.className = "meta"; s.textContent = meta; m.appendChild(s); }
+    scrollBox(m.parentElement);
+  }
+
+  /* ---------- 议事厅对话窗（SSE /ask_stream · room=r1） ---------- */
+  (function(){
+    var pane = document.querySelector("#pane-yiting .pane-b");
+    var sec = document.createElement("div"); sec.className = "sec";
+    sec.innerHTML = '<div class="sec-t">议事厅对话窗（v1.1 · SSE /ask_stream · 强模型 proxy 侧路由 · 零写口）</div>' +
+      '<div class="chat" id="yt-chat"></div>' +
+      '<div class="chatbar"><input id="yt-q" type="text" placeholder="向议长席提问（仅问答·批红仍走批复台预填稿）" maxlength="500"><button id="yt-send">发送</button></div>';
+    pane.appendChild(sec);
+    var box = sec.querySelector("#yt-chat"), inp = sec.querySelector("#yt-q"), btn = sec.querySelector("#yt-send");
+    addMsg(box, "", "议事厅对话窗已接入（SSE 流式·delta/done）。本窗零写口；批红一律走批复台预填稿与批红闸。", "K17 v1.1");
+    async function send(){
+      var q = (inp.value || "").trim(); if (!q) return;
+      inp.value = ""; btn.disabled = true;
+      addMsg(box, "me", q, "议事厅");
+      var m = addMsg(box, "ai stream-cursor", "", "议长席 · 流式接收中");
+      var got = false;
+      try {
+        var res = await fetch("/ask_stream", {method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({q: q, room: "r1"})});
+        if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+        var reader = res.body.getReader(), dec = new TextDecoder(), buf = "";
+        for(;;){
+          var rd = await reader.read(); if (rd.done) break;
+          buf += dec.decode(rd.value, {stream:true});
+          var i;
+          while ((i = buf.indexOf("\n\n")) >= 0){
+            var fr = buf.slice(0, i); buf = buf.slice(i + 2);
+            var ev = "", dt = "";
+            fr.split("\n").forEach(function(l){
+              if (l.indexOf("event:") === 0) ev = l.slice(6).trim();
+              else if (l.indexOf("data:") === 0) dt += l.slice(5).trim();
+            });
+            if (!ev) continue;
+            var t = ""; try { t = (JSON.parse(dt) || {}).t || ""; } catch(_){ t = dt; }
+            if (ev === "delta"){ got = true; m.textContent += t; scrollBox(box); }
+            else if (ev === "done"){ finish(m, "ai", t || m.textContent, "议长席 · SSE done（" + (t || "").length + " 字）"); }
+            else if (ev === "error"){ finish(m, "err", t || "流式通道异常", "议长席 · SSE error（零栈零钥值口径）"); }
+          }
+        }
+        if (!got && m.classList.contains("stream-cursor")) finish(m, "err", "（无下行帧 · 如实空态）", "SSE 零帧");
+      } catch(e){
+        finish(m, "err", "对话口不可达（" + ((e && e.message) || e) + "）——本地静态预览无 proxy 属预期；上站后同源可达", "议事厅窗");
+      }
+      btn.disabled = false;
+    }
+    btn.onclick = send;
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") send(); });
+  })();
+
+  /* ---------- 书房问答窗（只读口 /ask · room=r14 · 零写口） ---------- */
+  (function(){
+    var pane = document.querySelector("#pane-shufang .pane-b");
+    var sec = document.createElement("div"); sec.className = "sec";
+    sec.innerHTML = '<div class="sec-t">书房问答窗（v1.1 · 只读口 /ask · room=r14 · 命中为空如实回空）</div>' +
+      '<div class="chat" id="sf-chat"></div>' +
+      '<div class="chatbar"><input id="sf-q" type="text" placeholder="书房查询（只读·写类请求零通道）" maxlength="500"><button id="sf-send">查询</button></div>';
+    pane.appendChild(sec);
+    var box = sec.querySelector("#sf-chat"), inp = sec.querySelector("#sf-q"), btn = sec.querySelector("#sf-send");
+    addMsg(box, "", "书房问答窗已接入（只读口·写类请求零通道）。问答留痕走读口检索流水（room=r14）。", "K17 v1.1");
+    async function send(){
+      var q = (inp.value || "").trim(); if (!q) return;
+      inp.value = ""; btn.disabled = true;
+      addMsg(box, "me", q, "书房");
+      var m = addMsg(box, "ai", "", "书房席 · 查询中");
+      try {
+        var res = await fetch("/ask", {method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({q: q, room: "r14"})});
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var j = await res.json();
+        var n = (j && j.rows != null) ? j.rows : null;
+        var ans = (j && j.answer) || "";
+        var meta = "书房席 · 只读口应答" + (n != null ? (" · 命中 " + n) : "") + (j && j.src ? (" · src=" + j.src) : "");
+        if (n === 0){ meta += " · 如实回空"; }
+        finish(m, "ai", (n === 0 ? "（命中为空 · 如实回空）\n" : "") + ans, meta);
+      } catch(e){
+        finish(m, "err", "只读口不可达（" + ((e && e.message) || e) + "）——本地静态预览无 proxy 属预期；上站后同源可达", "书房窗");
+      }
+      btn.disabled = false;
+    }
+    btn.onclick = send;
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") send(); });
+  })();
+})();
+</script>
+<script id="k19-j1">
+/* ── K19 v1.2 件1 统一弹层系统（十六格 #ovl 同款移植 · 只加段 · GD-2026-12-23-01）──
+   三态 dockleft/modal/dock · 拖角缩放（resize:both）· 尺寸记忆（ResizeObserver→localStorage ck19.ui）
+   shade 关闭（modal 态）· 「↗ 跳转打开」备手常在。弹层只读零写口：本段零 fetch 零写口字段。 */
+(function(){
+"use strict";
+var K = { mode:'modal', wm:0, hm:0, wR:0, hR:0, wL:0, hL:0, panelW:0 };
+try { Object.assign(K, JSON.parse(localStorage.getItem('ck19.ui')||'{}')); } catch(_){}
+var ovl = document.getElementById('ovl'), obox = document.getElementById('kobox');
+function saveK(){ localStorage.setItem('ck19.ui', JSON.stringify(K)); }
+function applySize(){
+  if(K.mode==='modal' && K.wm){ obox.style.width=K.wm+'px'; obox.style.height=K.hm+'px'; }
+  if(K.mode==='dock' && K.wR){ obox.style.width=K.wR+'px'; obox.style.height=(K.hR?K.hR+'px':'auto'); }
+  if(K.mode==='dockleft' && K.wL){ obox.style.width=K.wL+'px'; obox.style.height=(K.hL?K.hL+'px':'auto'); }
+}
+var rt=null;
+new ResizeObserver(function(){
+  if(!ovl.classList.contains('show')) return;
+  clearTimeout(rt);
+  rt=setTimeout(function(){ var w=obox.offsetWidth,h=obox.offsetHeight;
+    if(K.mode==='modal'){K.wm=w;K.hm=h;} else if(K.mode==='dock'){K.wR=w;K.hR=h;} else {K.wL=w;K.hL=h;}
+    saveK(); },400);
+}).observe(obox);
+function closeOvl(){
+  ovl.classList.remove('show');
+  var back=obox._krestore; if(back){ obox._krestore=null; try{back();}catch(_){} }
+}
+ovl.querySelector('.kshade').addEventListener('click',function(){ if(ovl.classList.contains('modal')) closeOvl(); });
+function wireDivider(){
+  var dv=obox.querySelector('.kdivider'); if(!dv) return;
+  dv.addEventListener('mousedown',function(e){ e.preventDefault();
+    var pn=obox.querySelector('.kpanel');
+    var mm=function(ev){ var r=obox.getBoundingClientRect(); if(pn) pn.style.width=Math.max(180,Math.min(560,r.right-ev.clientX-6))+'px'; };
+    var up=function(){ document.removeEventListener('mousemove',mm);
+      var c=obox.querySelector('.kpanel'); if(c){ K.panelW=c.offsetWidth; saveK(); } };
+    document.addEventListener('mousemove',mm);
+    document.addEventListener('mouseup',up,{once:true}); });
+}
+/* 通用弹层：三态钮 + ↗ 备手 + 可选右面板（modal 态）+ 可选还原钩子 */
+function openOvl(title, const_, bodyHTML, opts){
+  opts=opts||{};
+  /* 调用方 mode 仅在首开（弹层未显示）时应用——三态钮切换不回覆写 */
+  if(opts.mode && !ovl.classList.contains('show')) K.mode=opts.mode;
+  var MODES=[['dockleft','◄ 左停'],['modal','□ 居中'],['dock','右停 ►']];
+  var modeBtns=MODES.map(function(m){ return '<button class="kbtn '+(m[0]===K.mode?'on':'')+'" data-md="'+m[0]+'">'+m[1]+'</button>'; }).join('');
+  var jump=opts.jump?'<button class="kbtn warn" id="kjp" title="对端拦截头致嵌页空白时一键新窗直达">↗ 跳转打开</button>':'';
+  var panel=(opts.panel&&K.mode==='modal')?'<div class="kdivider" title="拖动调宽 · 自动记忆"></div><div class="kpanel">'+opts.panel+'</div>':'';
+  obox.innerHTML='<div class="khd"><b>'+title+'</b><span class="kconst">'+(const_||'弹层只读 · 零写口')+'</span>'
+    + modeBtns + jump + '<button class="kbtn" id="ksx">×</button></div>'
+    + '<div class="kbd'+(opts.panel?'':' col')+'">'+bodyHTML+panel+'</div>';
+  if(opts.jump) obox.querySelector('#kjp').onclick=function(){ window.open(opts.jump,'_blank'); };
+  obox.querySelector('#ksx').onclick=closeOvl;
+  obox.querySelectorAll('[data-md]').forEach(function(b){ b.onclick=function(){ K.mode=b.dataset.md; saveK(); openOvl(title,const_,bodyHTML,opts); }; });
+  if(K.mode==='modal'&&K.panelW){ var cp=obox.querySelector('.kpanel'); if(cp) cp.style.width=K.panelW+'px'; }
+  wireDivider(); applySize();
+  obox._krestore=opts.restore||null;
+  ovl.className=K.mode; ovl.classList.add('show');
+  if(opts.after) try{ opts.after(); }catch(_){}
+}
+/* iframe 开页（十六格同款 · 家主 2026-12-16 指令）：内嵌为主，「↗ 跳转打开」备手——对端拦截头致空白时新窗直达 */
+function openPage(title,url,jump){
+  openOvl(title,'法定页内嵌 · 人类亲为 · 机器不代批',
+    '<iframe src="'+url+'" referrerpolicy="no-referrer" title="'+title+'"></iframe>',
+    {mode:'modal', jump:jump||url});
+}
+window.K19 = { ovl:ovl, obox:obox, openOvl:openOvl, openPage:openPage, closeOvl:closeOvl, K:K, saveK:saveK };
+})();
+</script>
+<script id="k19-j2">
+/* ── K19 v1.2 件2 四格格态卡四张（点格弹全量 · 格内显摘要 · 只加段 · 零写口：本段零 fetch，渲染真源=COCKPIT_DATA 与格内投影同源）── */
+(function(){
+"use strict";
+var D = window.COCKPIT_DATA || {};
+var K19 = window.K19;
+/* 十六格房号映射（互查锚）：工部r5·吏部r4·商部r6·监察室r7·议事厅r1·执行厅r2·书房r14·守护班r15 */
+var ROOMMAP = {"工部":"r5","吏部":"r4","商部":"r6","监察室":"r7","议事厅":"r1","执行厅":"r2","书房":"r14","守护班":"r15"};
+function dr(k,a,dim){ return '<div class="drow'+(dim?' dim':'')+'"><span class="k">'+k+'</span><span class="a">'+a+'</span></div>'; }
+function pendRows(hint){
+  var rows=(D.pending_items&&D.pending_items.rows||[]).filter(function(r){ return String(r["候于何席"]||"").indexOf(hint)>=0; });
+  return rows.length ? rows.slice(0,10).map(function(r){
+    return '<div class="row"><span class="idtag">'+esc(r["单号"]||"")+'</span><span class="txt">'+esc(r["事由"]||"")+'</span><span class="stchip st-wait">候批·'+esc(hint)+'</span><span class="meta">'+esc(r["时刻"]||"")+'</span></div>';
+  }).join("") : '<div class="empty">'+hint+'无候批（与台账一致·空态如实）</div>';
+}
+/* 议事厅格态卡：宪法17条锚 · 只起草只答辩禁执行口 · 候批清单（按候于何席路由·错席不显）· 深度会话入口 */
+function cardYt(){
+  var hs=D.hall_summary||{};
+  var body = dr('纪律锚点','岗位纪律 · 只起草只答辩 · 禁执行口（锚点防忘记）')
+    + dr('权界','立法权 · 议长席 · 不落执行 · 不代批')
+    + dr('候批总览','当班 '+(hs["当班"]??"—")+' · 常驻 '+(hs["常驻"]??"—")+' · 候批 '+(hs["候批"]??"—")+' · 异常 '+(hs["异常"]??0),true)
+    + '<div class="sec-t" style="margin-top:8px">候批清单（候于议事厅·错席不显）</div>' + pendRows('议事厅')
+    + '<div class="sec-t" style="margin-top:8px">深度会话</div>'
+    + '<button class="kbtn pri" id="kc-yt">弹出议事厅对话窗（SSE /ask_stream · 零写口）</button>'
+    + '<div class="kfoot">纪律：议事厅不设写口</div>';
+  return {t:'议事厅 · 格态卡', c:'立法权 · 议长席', b:body};
+}
+/* 执行厅格态卡五段：调度头 / 按帽分组（挂十六格房号映射）/ 白名单写口清单 / 卡点受阻区 / 法源脚注 */
+function cardZx(){
+  var hats=(D.ticket_hats&&D.ticket_hats.map)||{}, seen={}, cards=[];
+  (D.causal_edges&&D.causal_edges.edges||[]).forEach(function(e){
+    var id=e["下游"]; if(!/^GD-/.test(id||"")||seen[id]) return; seen[id]=true;
+    var h=hats[id]||{帽主:"未挂帽",帽副:"—",象限:"候定"};
+    cards.push({id:id,st:e["下游状态"]||"—",hat:h.帽主,sub:h.帽副,quad:h.象限});
+  });
+  var zx=(D.rooms_panel||{})["r2"]||{};
+  var byhat={}; cards.forEach(function(c){ (byhat[c.hat]=byhat[c.hat]||[]).push(c); });
+  var grp=Object.keys(byhat).map(function(h){
+    var room=ROOMMAP[h]||'（候挂房号）';
+    return '<div class="hatgrp"><div class="ht">'+esc(h)+'（'+room+'）· '+byhat[h].length+' 件</div>'
+      + byhat[h].slice(0,8).map(function(c){
+        return '<div class="row"><span class="idtag">'+esc(c.id)+'</span>'
+          +'<span class="txt dim">'+esc(c.quad)+(c.sub&&c.sub!=="—"?'·'+esc(c.sub):'')+'</span>'
+          +'<span class="stchip '+stClass(c.st)+'">'+esc(c.st)+'</span></div>';
+      }).join("")+'</div>';
+  }).join("")||'<div class="empty">暂无挂帽工单（空态如实）</div>';
+  /* 写口放行清单（按帽着色·默认拒绝边界标红）：观测面=写口留痕（tool_trace）按房聚合，观测非授权 */
+  var wl={}; Object.keys(D.tool_trace||{}).forEach(function(room){
+    (D.tool_trace[room]||[]).forEach(function(t){ var k=room+'·'+(t["口名"]||""); wl[k]=(wl[k]||0)+1; });
+  });
+  var wlRows=Object.keys(wl).length ? Object.keys(wl).map(function(k){
+    return '<div class="row"><span class="chip b" style="margin:0">'+esc(k.split('·')[0])+'</span><span class="txt">'+esc(k.split('·')[1])+'</span><span class="meta">过闸 '+wl[k]+' 次</span></div>';
+  }).join("") : '<div class="empty">流水无过闸记录（观测空态）</div>';
+  /* 卡点/受阻区（候裁·候批红·三次停工行·标红不消失） */
+  var rf=D.receipt_forms||{};
+  var stuck=[].concat(rf["受阻"]||[],rf["终止"]||[]).map(function(r){
+    return '<div class="row" style="border-color:rgba(242,109,109,.55)"><span class="idtag">'+esc(r["单号"]||r["编号"]||"")+'</span>'
+      +'<span class="stchip st-halt">'+esc(r["状态"]||r["类型"]||"")+'</span>'
+      +'<span class="txt dim">'+esc(r["事由"]||r["口名"]||"")+'</span><span class="meta">'+esc(r["时刻"]||"")+'</span></div>';
+  }).join("");
+  var rej=(function(){ var out=[]; Object.keys(D.tool_trace||{}).forEach(function(room){
+    (D.tool_trace[room]||[]).forEach(function(t){ if((t["结果"]||"")==="拒绝") out.push('<div class="row" style="border-color:rgba(242,109,109,.55)"><span class="meta">'+esc(t["时刻"]||"")+'</span><span class="idtag">'+esc(room)+'</span><span class="txt dim">'+esc((t["动词"]||"")+" → "+(t["结果"]||""))+'</span></div>'); }); });
+    return out.slice(0,8).join(""); })();
+  var body = '<div class="sec-t">① 调度头</div>'
+    + dr('总理席','执行权 · 机械岗 · 调度权（分工调度不裁量）')
+    + dr('分工行','帽=路由与归档索引（不管权限）· 岗名挂十六格房号互查锚 · 在途 '+(zx["在途"]??0)+' · 异常 '+(zx["异常"]??0)+' · 候批 '+(zx["候批数"]??0)+' · 挂帽 '+(D.ticket_hats?D.ticket_hats.count:0),true)
+    + '<div class="sec-t">② 按帽分组（在跑件序）</div>' + grp
+    + '<div class="sec-t">③ 白名单写口清单（按帽着色·默认拒绝边界标红）</div>' + wlRows
+    + '<div class="row" style="border-color:rgba(242,109,109,.55)"><span class="stchip st-halt">默认拒绝</span><span class="txt dim">写口闸：放行清单外一律拒绝并留痕（观测=写口闸流水，授权以闸白名单正本为准）</span></div>'
+    + '<div class="sec-t">④ 卡点 / 受阻区（候裁 · 候批红 · 标红不消失）</div>' + (stuck||'<div class="empty">零受阻零终止（空态如实）</div>') + (rej||'')
+    + '<div class="kfoot">⑤ 法源：《执行厅运行条例》正本（regulations/）· 件序纪律：先勘后施 · 逐件验证点 · 同件三败停工候裁 · 零钥值</div>';
+  return {t:'执行厅 · 格态卡（五段全量）', c:'执行权 · 机械岗', b:body};
+}
+/* 监察室格态卡：对账表全量 + 凭据链点击展开 + 急停钮随迁（停工令指令卡→监察预填·零写口） */
+function cardJc(){
+  var rf=D.receipt_forms||{};
+  function fRow(r,red){
+    var detail=Object.keys(r).map(function(k){ return esc(k)+'='+esc(r[k]); }).join(' · ');
+    return '<div class="row" data-detail="'+detail+'" style="'+(red?'border-color:rgba(242,109,109,.55)':'')+';cursor:pointer" title="点击展开凭据链">'
+      +'<span class="idtag">'+esc(r["单号"]||r["编号"]||"")+'</span>'
+      +'<span class="stchip '+(red?"st-halt":"st-done")+'">'+esc(r["状态"]||r["类型"]||"")+'</span>'
+      +'<span class="txt dim">'+esc(r["事由"]||r["口名"]||"")+'</span><span class="meta">'+esc(r["时刻"]||"")+' ▾</span></div>';
+  }
+  var allRows=[].concat((rf["受阻"]||[]).map(function(r){return fRow(r,true);}),
+    (rf["终止"]||[]).map(function(r){return fRow(r,true);}),
+    (rf["凭据行"]||[]).map(function(r){return fRow(r,true);}),
+    (rf["成功"]||[]).map(function(r){return fRow(r,false);}));
+  var rooms=(D.rooms_panel||{});
+  var roomRows=Object.keys(rooms).sort().map(function(k){ var r=rooms[k];
+    return '<div class="row" style="'+((r["异常"]||0)>0?'border-color:rgba(242,109,109,.55)':'')+'"><span class="idtag">'+esc(k)+'</span><span class="txt">'+esc(r["房名"])+'</span><span class="meta">流 '+(r["今日流水数"]??0)+' · 在途 '+(r["在途"]??0)+' · 候批 '+(r["候批数"]??0)+' · 异常 '+(r["异常"]??0)+'</span></div>';
+  }).join("");
+  var body = '<div class="sec-t">回单三形对账全量（点击行展开凭据链）</div>' + (allRows.join("")||'<div class="empty">对账空态（空态如实）</div>')
+    + '<div class="sec-t">房态对账全量</div>' + (roomRows||'<div class="empty">房态空态</div>')
+    + '<div class="sec-t">急停（随迁 · 只停不判 · 零写口）</div>'
+    + '<button class="kbtn stop" id="kc-stop">全局急停（组装停工令指令卡 → 监察预填 · daemon 级冻结不在本卡）</button>'
+    + '<div class="kfoot">法源：监察权对账不裁量 · 打回经监察回流 · 凭据链随行</div>';
+  return {t:'监察室 · 格态卡', c:'监察权 · 对账板', b:body};
+}
+/* 书房格态卡：不进三权序列 · 读口流水 · 意向簿 · 批红台入口 */
+function cardSf(){
+  var traces=(D.tool_trace||{})["r14"]||[];
+  var traceRows=traces.length ? traces.slice(0,8).map(function(t){
+    return '<div class="row"><span class="meta">'+esc(t["时刻"]||"")+'</span><span class="idtag">r14·'+esc(t["口名"]||"")+'</span><span class="txt dim">'+esc((t["动词"]||"")+" → "+(t["结果"]||""))+'</span><span class="stchip '+((t["结果"]||"")==="拒绝"?"st-halt":"st-done")+'">'+esc(t["结果"]||"—")+'</span></div>';
+  }).join("") : '<div class="empty">读口流水空态（命中为空如实回空）</div>';
+  var intents=(D.su_intents&&D.su_intents.rows||[]);
+  var intentRows=intents.length ? intents.slice(-6).reverse().map(function(r){
+    return '<div class="row"><span class="stchip st-wait">'+esc(r["状态"]||"候议")+'</span><span class="txt dim">'+esc(r["意向"]||"")+'</span><span class="meta">→议事厅待议</span></div>';
+  }).join("") : '<div class="empty">意向簿空（登记口=书房查询席 --intent）</div>';
+  var body = dr('序列声明','书房=主权直属 · 不进三权序列（立法/执行/监察）· 零写口红线不变')
+    + '<div class="sec-t">读口流水（r14 · 只读检索留痕）</div>' + traceRows
+    + '<div class="sec-t">意向簿（候议）</div>' + intentRows
+    + '<div class="sec-t">批红台入口</div>'
+    + '<button class="kbtn warn" id="kc-seal">展开主权卡（四键真闸 · 批红法定页面人类亲为）</button>'
+    + '<div class="kfoot">法源：主权直属不入序列 · 批红走批红闸与总统令留痕</div>';
+  return {t:'书房 · 格态卡', c:'主权 · 家主', b:body};
+}
+var CARDS={ 'pane-yiting':cardYt, 'pane-zhixing':cardZx, 'pane-jiancha':cardJc, 'pane-shufang':cardSf };
+Object.keys(CARDS).forEach(function(pid){
+  var chips=document.querySelector('#'+pid+' .chips'); if(!chips) return;
+  var c=document.createElement('span'); c.className='kbtn'; c.textContent='格态卡'; c.title='点格弹全量（只读零写口）';
+  c.style.marginLeft='6px';
+  c.onclick=function(ev){ ev.stopPropagation();
+    var card=CARDS[pid]();
+    K19.openOvl(card.t, card.c+' · 格态卡只读零写口', card.b, {mode:'modal', after:function(){
+      var kc=document.getElementById('kc-yt'); if(kc) kc.onclick=function(){ window.K19pop && window.K19pop('yt'); };
+      var ks=document.getElementById('kc-seal'); if(ks) ks.onclick=function(){ window.K19seal && window.K19seal(); };
+      var kt=document.getElementById('kc-stop'); if(kt) kt.onclick=function(){
+        showCard('停工令指令卡（全局急停 · 预填稿 · 零写口）',
+          '〔停工令 · 预填稿·零写口〕\n范围：执行面全体在途工单\n只停不判：本卡只请求停工，不裁量责任\n时刻：'+(D.generated||'')+'\n通道：本卡仅预填（复制即用），落册一律走监察室会话窗预填与批红闸（daemon 级冻结另单候旨）。');
+      };
+      /* 凭据链点击展开 */
+      document.querySelectorAll('#kobox .row[data-detail]').forEach(function(row){
+        row.onclick=function(){
+          var d=row.getAttribute('data-detail');
+          showCard('凭据链展开（只读）', d);
+        };
+      });
+    }});
+  };
+  chips.appendChild(c);
+});
+})();
+</script>
+<script id="k19-j3">
+/* ── K19 v1.2 件3 主权卡四键真闸挂接（只加段 · 批红永远法定页面人类亲为 · 机器不代批）── */
+(function(){
+"use strict";
+var D = window.COCKPIT_DATA || {};
+var K19 = window.K19;
+function esc2(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
+var U_QC='https://gov.example.com/qiancheng.html';
+var U_AM='https://registry.example.com/#amend';
+function sealBody(){
+  var t=D.tickets||{}, a=D.amends||{};
+  var amRows=(a.rows||a.list||[]).length ? (a.rows||a.list||[]).slice(-8).reverse().map(function(r){
+    return '<div class="row"><span class="idtag">'+esc2(r["案号"]||r["编号"]||r["id"]||"")+'</span><span class="txt dim">'+esc2(r["题目"]||r["标题"]||r["t"]||r["事由"]||"")+'</span><span class="meta">'+esc2(r["decided_ts"]||r["时刻"]||r["day"]||"")+'</span></div>';
+  }).join("") : '<div class="empty">裁决录候接真源（在册 '+(a.count??"—")+' 案·投影候通空态如实）</div>';
+  var tkRows=(t.rows||[]).length ? (t.rows||[]).slice(-8).reverse().map(function(r){
+    return '<div class="row"><span class="meta">'+esc2(r["时刻"]||r["day"]||"")+'</span><span class="txt dim">'+esc2(r["动作"]||r["事由"]||r["t"]||"")+'</span></div>';
+  }).join("") : '<div class="empty">票据道候接真源（/api/ledger 投影候通空态如实）</div>';
+  return '<div class="sec"><div class="sec-t">四键真闸（GD-2026-12-15-11 绑定 · 十六格同款指向）</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'
+    + '<button class="kbtn warn" id="ksb-qc">批红三键 · qiancheng.html</button>'
+    + '<button class="kbtn warn" id="ksb-am">总统令 · registry #amend</button>'
+    + '<button class="kbtn" id="ksb-au">吊钥/发钥 · 票据道</button>'
+    + '<button class="kbtn" id="ksb-ju">终审 · 裁决录</button></div>'
+    + '<div class="hint">批红永远法定页面人类亲为 · 机器不代批：四键均为法定页 iframe 内嵌 + 「↗ 跳转打开」备手双通道；弹层自身零凭据零写口零代批路径。</div></div>'
+    + '<div class="sec"><div class="sec-t">批红台（书房候批 · 只读预览）</div><div id="ksb-pend"></div></div>'
+    + '<div id="ksb-detail"></div>';
+}
+function pendPreview(){
+  var rows=(D.pending_items&&D.pending_items.rows||[]).filter(function(r){ return String(r["候于何席"]||"").indexOf("书房")>=0; });
+  return rows.length ? rows.slice(0,6).map(function(r){
+    return '<div class="row"><span class="idtag">'+esc2(r["单号"]||"")+'</span><span class="txt">'+esc2(r["事由"]||"")+'</span><span class="stchip st-wait">候批</span></div>';
+  }).join("") : '<div class="empty">书房候批 0 项（空态如实）</div>';
+}
+function openSealCard(){
+  K19.openOvl('主权卡 · 四键真闸','批红永远法定页面人类亲为 · 机器不代批', sealBody(), {mode:'modal', after:function(){
+    document.getElementById('ksb-qc').onclick=function(){ K19.openPage('批红三键 · 议事厅 qiancheng.html', U_QC); };
+    document.getElementById('ksb-am').onclick=function(){ K19.openPage('总统令 · 批复台 registry #amend', U_AM); };
+    document.getElementById('ksb-au').onclick=function(){
+      K19.openOvl('吊钥/发钥 · 票据道','总钥级动作唯票据 · 不点不发生 · 涉钥字段不投影',
+        '<div class="sec"><div class="sec-t">票据道真授权流水（真源16 · 只读投影）</div>'+tkRows()
+        +'<div class="hint">票据道 /api/ticket · X-Ticket + X-Acting-By 留痕 · 本弹层零写口零凭据：吊钥/发钥一律在法定票据页人类亲为。</div></div>',
+        {mode:'modal', jump:'https://registry.example.com/'});
+    };
+    document.getElementById('ksb-ju').onclick=function(){
+      K19.openOvl('终审 · 裁决录','修正案真册流水 · registry 读口 · 只读',
+        '<div class="sec"><div class="sec-t">裁决录 · 修正案真册流水（真源14 · 数据 '+(a.generated||'候通')+'）</div>'+amRows()
+        +'<div class="hint">时刻=decided_ts 真钟 · 终审一律在法定页人类亲为，本面板只读。</div></div>',
+        {mode:'modal', jump:'https://registry.example.com/'});
+    };
+    var pv=document.getElementById('ksb-pend'); if(pv) pv.innerHTML=pendPreview();
+  }});
+}
+function tkRows(){ var t=D.tickets||{}; return (t.rows||[]).length ? (t.rows||[]).slice(-8).reverse().map(function(r){
+    return '<div class="row"><span class="meta">'+esc2(r["时刻"]||r["day"]||"")+'</span><span class="txt dim">'+esc2(r["动作"]||r["事由"]||r["t"]||"")+'</span></div>';
+  }).join("") : '<div class="empty">票据道候接真源（空态如实）</div>'; }
+/* 顶栏挂主权卡按钮（纯加·不动既有行） */
+var tb=document.getElementById('topbar');
+var sb=document.createElement('button'); sb.className='kbtn pri'; sb.textContent='主权卡 · 批红台';
+sb.title='四键真闸：批红三键/总统令/票据道/裁决录 · 每键带跳转备手 · 机器不代批';
+sb.onclick=openSealCard; tb.appendChild(sb);
+window.K19seal=openSealCard;
+})();
+</script>
+<script id="k19-j4">
+/* ── K19 v1.2 件4 双窗弹层三态化（议事厅/书房聊天窗可弹出 · 只加段 · K17 通道零改动零重启）──
+   modal=左目录（法定锚）· 中对话（原窗 DOM 整体迁入·事件监听随迁）· 右面板（格态摘要）· 拖宽记忆；
+   书房窗零写口红线不变（仍只 POST /ask · 弹层不新增任何请求路径）。 */
+(function(){
+"use strict";
+var K19=window.K19;
+function popChat(key){
+  var sel = key==='yt' ? '#yt-chat' : '#sf-chat';
+  var chat=document.querySelector(sel); if(!chat) return;
+  var sec=chat.closest('.sec'); if(!sec) return;
+  if(sec._k19popped){ K19.closeOvl(); return; }
+  sec._k19popped=true;
+  var isYt=(key==='yt');
+  var ph=document.createComment('k19-chat-placeholder-'+key);
+  sec.parentNode.insertBefore(ph,sec);
+  var restore=function(){
+    sec._k19popped=false;
+    ph.parentNode.insertBefore(sec,ph); ph.remove();
+    var pb=sec.querySelector('.kbtn'); if(pb) pb.textContent='弹出';
+  };
+  var info = isYt
+    ? '<div class="drow"><span class="k">纪律锚点</span><span class="a">岗位纪律 · 只起草只答辩 · 禁执行口</span></div>'
+      +'<div class="drow"><span class="k">通道</span><span class="a">POST /ask_stream（SSE · room=r1 · proxy 侧查表路由）</span></div>'
+      +'<div class="drow"><span class="k">红线</span><span class="a">零写口 · 批红仍走批复台预填稿与批红闸</span></div>'
+    : '<div class="drow"><span class="k">序列声明</span><span class="a">书房=主权直属 · 不进三权序列</span></div>'
+      +'<div class="drow"><span class="k">通道</span><span class="a">POST /ask（只读 · room=r14 · 命中为空如实回空）</span></div>'
+      +'<div class="drow"><span class="k">红线</span><span class="a">零写口 · 写类请求零通道（弹层不新增请求路径）</span></div>';
+  var panel='<div class="sec-t">窗态卡（只读）</div>'+info
+    +'<div class="sec-t">批红台入口</div><button class="kbtn warn" id="kp-seal">展开主权卡</button>';
+  sec.querySelector('.sec-t').textContent = (isYt?'议事厅对话窗 · 弹层':'书房问答窗 · 弹层')+'（三态 · 中对话 · 零写口）';
+  var pb=sec.querySelector('.chatbar .kbtn'); if(pb) pb.textContent='嵌回格内';
+  K19.openOvl((isYt?'议事厅':'书房')+' · 对话弹层','左锚 · 中对话 · 右面板 · 拖宽记忆',
+    '', {mode:'modal', panel:panel, restore:restore, after:function(){
+      var bd=document.querySelector('#kobox .kbd');
+      var dv=bd.querySelector('.kdivider');
+      if(dv) bd.insertBefore(sec,dv); else bd.appendChild(sec);
+      sec.style.flex='1'; sec.style.overflow='auto'; sec.style.minWidth='0'; sec.style.padding='8px 12px';
+      var kp=document.getElementById('kp-seal'); if(kp) kp.onclick=function(){ window.K19seal && window.K19seal(); };
+    }});
+}
+/* 双窗 chatbar 各挂「弹出」钮（纯加·不动 K17 既有行） */
+[['#yt-chat','yt'],['#sf-chat','sf']].forEach(function(p){
+  var bar=document.querySelector(p[0]+' ~ .chatbar, ' + p[0]).closest('.sec').querySelector('.chatbar');
+  if(!bar) return;
+  var b=document.createElement('button'); b.className='kbtn'; b.textContent='弹出';
+  b.title='弹层三态化（左锚·中对话·右面板·拖宽记忆·零写口不变）';
+  b.onclick=function(){ popChat(p[1]); };
+  bar.appendChild(b);
+});
+window.K19pop=popChat;
+})();
+</script>
+<script id="k19-j5">
+/* ── K19 v1.2 件5 格间拖拽换位（四格新增 · 只加段 · grid 重排 + localStorage ck19.grid 记忆 + 一键复位）── */
+(function(){
+"use strict";
+var grid=document.getElementById('grid');
+var DEF=['pane-yiting','pane-shufang','pane-zhixing','pane-jiancha'];
+function applyOrder(ids){ ids.forEach(function(id){ var p=document.getElementById(id); if(p) grid.appendChild(p); }); }
+var saved=null; try{ saved=JSON.parse(localStorage.getItem('ck19.grid')||'null'); }catch(_){}
+if(Array.isArray(saved) && saved.length===DEF.length && saved.every(function(id){ return DEF.indexOf(id)>=0; })) applyOrder(saved);
+document.querySelectorAll('.pane').forEach(function(p){
+  var h=p.querySelector('.pane-h');
+  h.addEventListener('mousedown',function(){ p.draggable=true; });
+  document.addEventListener('mouseup',function(){ p.draggable=false; });
+  p.addEventListener('dragstart',function(e){ p.classList.add('dragging'); try{ e.dataTransfer.setData('text/plain',p.id); }catch(_){} });
+  p.addEventListener('dragend',function(){ p.classList.remove('dragging'); });
+  p.addEventListener('dragover',function(e){ e.preventDefault(); });
+  p.addEventListener('drop',function(e){
+    e.preventDefault();
+    var src=document.getElementById(e.dataTransfer.getData('text/plain'));
+    if(!src || src===p) return;
+    var ids=[].slice.call(grid.children).filter(function(c){ return c.classList.contains('pane'); }).map(function(c){ return c.id; });
+    ids.splice(ids.indexOf(p.id),0,ids.splice(ids.indexOf(src.id),1)[0]);
+    applyOrder(ids);
+    localStorage.setItem('ck19.grid',JSON.stringify(ids));
+  });
+});
+/* 一键复位（顶栏纯加） */
+var tb=document.getElementById('topbar');
+var rb=document.createElement('button'); rb.className='kbtn'; rb.textContent='布局复位';
+rb.title='清记忆 · 四格默认布局（议事厅|书房 / 执行厅|监察室）';
+rb.onclick=function(){ localStorage.removeItem('ck19.grid'); applyOrder(DEF); };
+tb.appendChild(rb);
+})();
+</script>
+<script id="k19-j6">
+/* ── K19 v1.2 件6 候批红桌面通知（客户端壳场景 · data.js 投影驱动 · 零写口 · 通知不代批只跳转法定页）──
+   单通道判读：通知只由 proxy 所投页面内的投影数据（COCKPIT_DATA）驱动，零新增网络通道零新增后端；
+   网页端降噪：首次基线不弹 · 仅候批计数增加时提醒 · 5 分钟随投影节拍勘一次 · tag 去重（同项不叠弹）。 */
+(function(){
+"use strict";
+var D = window.COCKPIT_DATA || {};
+var QC = 'https://gov.example.com/qiancheng.html';
+var last = -1;
+function count(){
+  var rows = (D.pending_items && D.pending_items.rows || []);
+  return rows.filter(function(r){ return String(r["候于何席"]||"").indexOf("书房")>=0; }).length;
+}
+function notify(n){
+  try{
+    if(!('Notification' in window) || Notification.permission !== 'granted') return;
+    var nt = new Notification('治理驾驶舱 · 书房候批 ' + n + ' 项',
+      { body:'点击进入法定批红页 qiancheng.html（人类亲为 · 机器不代批）', tag:'k19-seal-notify' });
+    nt.onclick = function(){ try{ window.focus(); }catch(_){} location.href = QC; };
+  }catch(_){}
+}
+function tick(){
+  var n = count();
+  if(n > last && last >= 0) notify(n);
+  last = n;
+}
+tick();
+setInterval(tick, 5*60*1000);
+window.addEventListener('click', function once(){
+  if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  window.removeEventListener('click', once);
+});
+})();
+</script>
+</body>
+</html>
