@@ -1,14 +1,11 @@
-<!--
-  origin: winner234/公署驾驶舱_四格样稿_v1.2.html · washed per OS-2026-12-23-01 §8
-  wash notes: comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history
--->
+<!-- origin: winner234/公署驾驶舱_四格样稿_v1.2.html · washed per OS-2026-12-23-01 §8 wash notes: comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>治理驾驶舱 · 四格 v1.0（三厅一书房）</title>
-<!-- 纯只读投影：唯一数据源=cockpit_data.js（window.COCKPIT_DATA），零 fetch 零写口 -->
+<!-- 纯只读投影：唯一数据源=cockpit_data.js（window.COCKPIT_DATA），零 fetch 零写口 -->PIT_DATA），零 fetch 零写口 -->
 <style>
 :root{
   --bg:#0e1420; --panel:#151d2c; --panel2:#1a2436; --line:#2a3850;
@@ -77,7 +74,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 .hint{font-size:10px;color:var(--tx3);margin-top:6px}
 </style>
 <style>
-/* ── K17 对话层 v1.1（只加段 · GD-2026-12-21-14 · 既有投影样式段逐字不动）── */
+/* ── K17 对话层 v1.1（只加段 · G-ref · 既有投影样式段逐字不动）── */
 .chat{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
 .chat .msg{max-width:96%;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
 .chat .msg.me{border-color:rgba(79,142,247,.45);align-self:flex-end;background:rgba(79,142,247,.08)}
@@ -92,7 +89,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 @keyframes k17blink{50%{opacity:0}}
 </style>
 <style id="k19-css">
-/* ── K19 v1.2 层（GD-2026-12-23-01 · 只加段 · v1.1 底本逐字不动）── */
+/* ── K19 v1.2 层（G-ref · 只加段 · v1.1 底本逐字不动）── */
 #ovl{position:fixed;inset:0;z-index:60;display:none}
 #ovl.show{display:block}
 #ovl .kshade{position:absolute;inset:0;background:#000a}
@@ -166,7 +163,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
         <span class="quad-tab on" data-q="all">全部象限</span>
         <span class="quad-tab" data-q="速办单" title="工单 · 有终点×短">速办单</span>
         <span class="quad-tab" data-q="长程工单" title="工单 · 有终点×长">长程工单</span>
-        <span class="quad-tab" data-q="定时巡检班" title="巡单 · 常设×短节拍">定时巡检班</span>
+        <span class="quad-tab" data-q="定时巡检班" title="巡检单 · 常设×短节拍">定时巡检班</span>
         <span class="quad-tab" data-q="常驻值守班" title="值班 · 常设×长驻">常驻值守班</span>
       </div>
       <div id="zx-tickets"></div>
@@ -195,7 +192,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
   </div>
 </div>
 
-<!-- K19 v1.2 件1 统一弹层（十六格 #ovl 同款三态移植 · 零写口只读 · GD-2026-12-23-01） -->
+<!-- K19 v1.2 件1 统一弹层（十六格 #ovl 同款三态移植 · 零写口只读 · G-ref） -->
 <div id="ovl"><div class="kshade"></div><div class="kbox" id="kobox"></div></div>
 
 <script src="cockpit_data.js"></script>
@@ -378,9 +375,9 @@ $("md-copy").onclick = () => { const t=$("md-text"); t.removeAttribute("readonly
 })();
 </script>
 <script>
-/* ---------- K17 对话层 v1.1（GD-2026-12-21-14 · 只加段 · 既有投影段逐字不动）----------
+/* ---------- K17 对话层 v1.1（G-ref · 只加段 · 既有投影段逐字不动）----------
    纪律红线：零写口——本段不发任何写口字段、不触批红点准口（同名字面零出现）；批红仍走批复台预填稿（v1.0 既有段零改动）。
-   议事厅窗=POST /ask_stream（SSE·MT-08 三型 delta/done/error·档位2 强模型 proxy 侧查表路由）；
+   议事厅窗=POST /ask_stream（SSE·M-ref 三型 delta/done/error·档位2 强模型 proxy 侧查表路由）；
    书房窗=POST /ask 只读问答 JSON（room=r14·检索留痕读口检索流水·命中为空如实回空）。
    同源相对根路径调用（NPM 6.conf 既有路由直通 8096），凭据全在 proxy 侧——前端零钥值零密钥。 */
 (function(){
@@ -492,7 +489,7 @@ $("md-copy").onclick = () => { const t=$("md-text"); t.removeAttribute("readonly
 })();
 </script>
 <script id="k19-j1">
-/* ── K19 v1.2 件1 统一弹层系统（十六格 #ovl 同款移植 · 只加段 · GD-2026-12-23-01）──
+/* ── K19 v1.2 件1 统一弹层系统（十六格 #ovl 同款移植 · 只加段 · G-ref）──
    三态 dockleft/modal/dock · 拖角缩放（resize:both）· 尺寸记忆（ResizeObserver→localStorage ck19.ui）
    shade 关闭（modal 态）· 「↗ 跳转打开」备手常在。弹层只读零写口：本段零 fetch 零写口字段。 */
 (function(){
@@ -719,7 +716,7 @@ function sealBody(){
   var tkRows=(t.rows||[]).length ? (t.rows||[]).slice(-8).reverse().map(function(r){
     return '<div class="row"><span class="meta">'+esc2(r["时刻"]||r["day"]||"")+'</span><span class="txt dim">'+esc2(r["动作"]||r["事由"]||r["t"]||"")+'</span></div>';
   }).join("") : '<div class="empty">票据道候接真源（/api/ledger 投影候通空态如实）</div>';
-  return '<div class="sec"><div class="sec-t">四键真闸（GD-2026-12-15-11 绑定 · 十六格同款指向）</div>'
+  return '<div class="sec"><div class="sec-t">四键真闸（G-ref 绑定 · 十六格同款指向）</div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'
     + '<button class="kbtn warn" id="ksb-qc">批红三键 · qiancheng.html</button>'
     + '<button class="kbtn warn" id="ksb-am">总统令 · registry #amend</button>'
@@ -787,7 +784,7 @@ function popChat(key){
     var pb=sec.querySelector('.kbtn'); if(pb) pb.textContent='弹出';
   };
   var info = isYt
-    ? '<div class="drow"><span class="k">纪律锚点</span><span class="a">岗位纪律 · 只起草只答辩 · 禁执行口</span></div>'
+    ? '<div class="drow"><span class="k">纪律锚点</span><span class="a">岗位纪律 · 只起草只答辩 · 禁执行口</span>span></div>'
       +'<div class="drow"><span class="k">通道</span><span class="a">POST /ask_stream（SSE · room=r1 · proxy 侧查表路由）</span></div>'
       +'<div class="drow"><span class="k">红线</span><span class="a">零写口 · 批红仍走批复台预填稿与批红闸</span></div>'
     : '<div class="drow"><span class="k">序列声明</span><span class="a">书房=主权直属 · 不进三权序列</span></div>'

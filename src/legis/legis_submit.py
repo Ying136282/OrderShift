@@ -1,11 +1,11 @@
 
 # -*- coding: utf-8 -*-
-"""legis_submit.py —— 递案唯一合法入口（递案格式闸条 #153 第二条配套 · 执行任务书第7项）
+"""legis_submit.py —— 递案唯一合法入口（递案格式闸条 第二条配套 · 执行任务书第7项）
 
 五检（不合规拒发）：
   ①分诊：递案稿须含「分诊结论」节——宪法/规约条文件带 fix 载荷走修正案口（载荷轨）；
          机构案、运维案走本地递案稿批红结案（本地轨）。无分诊结论拒发。
-  ②载荷：载荷轨件必带 fix（type/text）——宪法道两型 constitution_text/constitution_replace（#142/#147/#136 先例），constitution_text 另带 trial。
+  ②载荷：载荷轨件必带 fix（type/text）——宪法道两型 constitution_text/constitution_replace（#142/#147/先例），constitution_text 另带 trial。
   ③trial：载荷 fix 必带 trial 数字字段。
   ④查重：article/标题对服务端宪法条文与服务端宪法条文与本地递案稿目录查重，同题在册拒发。
   ⑤凭据：议案号/递案日/凭据必填。
@@ -90,7 +90,7 @@ def check(draft, ont_titles, local_titles):
                 elif fx.get('type') == 'constitution_text' and (not isinstance(fx.get('text'), str) or 'trial' not in fx['text']):
                     warns.append('②载荷：fix.text 内未见 trial 字样（constitution_text 应带 trial）')
                 # ⑥载荷结构：JSON 载荷须含 title/level/org/articles（156/157 两案学费）；
-                # 宪法道 markdown 条文走形制检（#142/#147 条号定址 / #136 replace 全文闸镜像）
+                # 宪法道 markdown 条文走形制检（#142/条号定址 / replace 全文闸镜像）
                 if fx.get('text'):
                     txt = fx['text']
                     inner = None
@@ -113,13 +113,13 @@ def check(draft, ont_titles, local_titles):
                                     break
                     elif fx.get('type') == 'constitution_text':
                         if not re.match(r'^\*\*第.{1,12}条', txt.strip()):
-                            errs.append('⑥宪法道：constitution_text 条文须以「**第X条」条号形制开头（执行器条号定址·#142/#147 先例），拒发')
+                            errs.append('⑥宪法道：constitution_text 条文须以「**第X条」条号形制开头（执行器条号定址/先例），拒发')
                     else:
                         if not re.search(r'版本：v\d+\.\d+', txt[:400]):
                             errs.append('⑥宪法道：constitution_replace 载荷头部缺「版本：vX.Y」行，拒发')
                         for need in ('expect_version', 'new_version'):
                             if not fx.get(need):
-                                errs.append('⑥宪法道：constitution_replace 缺 %s（乐观锁·#136 先例），拒发' % need)
+                                errs.append('⑥宪法道：constitution_replace 缺 %s（乐观锁 先例），拒发' % need)
                         for anchor in ('# WOP 总纲', '正本声明'):
                             if anchor not in txt:
                                 errs.append('⑥宪法道：constitution_replace 载荷缺必备锚「%s」，拒发' % anchor)
