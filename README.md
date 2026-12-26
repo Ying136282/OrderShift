@@ -1,5 +1,11 @@
 # OrderShift
 
+![License](https://img.shields.io/github/license/Ying136282/OrderShift) ![Release](https://img.shields.io/github/v/release/Ying136282/OrderShift) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-0078D4)
+
+![OrderShift 治理驾驶舱 · 四格](docs/screenshot/four_grid.png)
+
+**把「治理」装进每个团队的桌面。**
+
 > 给 AI 团队立规矩的治理平台——软件免费开源，建账服务收费。
 
 ## 为什么：管 AI 不靠劝，靠制度
