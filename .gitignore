@@ -1,0 +1,14 @@
+# OrderShift 白名单式 .gitignore：默认全拒、显式放行（与闸层默认拒绝哲学同构）
+# 层内排除规则随内容线补充；改清单=改冻结线，走谱单/班单车道，不走施工
+/*
+
+# 根级显式放行
+!.gitignore
+!README.md
+!LICENSE
+!VERSION
+!config.example.yaml
+!start.bat
+!src/
+!templates/
+!examples/

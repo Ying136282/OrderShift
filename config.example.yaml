@@ -1,0 +1,11 @@
+# OrderShift 假值配置示例 —— 全部为假值，首启前按界面引导替换
+# 字段名以步3 A 线洗码后真实配置为准，v0.1.0 冻结线验收时按真代码对齐重生成（假值口径不变）
+version: "0.1.0"
+server:
+  host: 127.0.0.1
+  port: 8765            # 假值
+world:
+  name: "示例·明制小世界"   # 假值
+  template: "ming"      # 秦 qin / 汉 han / 唐 tang / 宋 song / 明 ming
+gates:
+  whitelist_mode: true  # 默认拒绝、显式放行
