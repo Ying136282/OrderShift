@@ -2,7 +2,44 @@
 
 ![License](https://img.shields.io/github/license/Ying136282/OrderShift) ![Release](https://img.shields.io/github/v/release/Ying136282/OrderShift) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-0078D4)
 
-![OrderShift 治理驾驶舱 · 四格](docs/screenshot/four_grid.png)
+![OrderShift Governance Cockpit](docs/screenshot/four_grid.png)
+
+**Put governance on every team's desktop.**
+
+> An open-source governance platform for AI teams — rooms are departments, ledgers are the audit trail, and nothing executes until you sign off.
+
+## Why: govern AI by rules, not by pleading
+
+1. **Constitution first** — Write your team's constitution into a gate: violations are blocked automatically, not begged away in prompts.
+2. **5000 years of statecraft** — Your AI team is a digital bureaucracy. Run it like a state: time-tested governance structures, plugged in as parameters.
+3. **You reign, not rule** — You keep exactly one action: the red-ink approval. AI proposes, you sign; nothing runs before your signature. The right to sign off is never delegated.
+4. **Hard/soft boundary** — Morality goes in prompts (soft); law goes in the gate (hard). Hard constraints are never delegated to a persuadable prompt layer.
+
+## Quick start
+
+1. Download the installer from GitHub Releases — double-click and run (Windows 10+)
+2. Pick a dynasty template: Qin / Han / Tang / Song / Ming
+3. Answer a few questions about what your AI team does
+4. The AI fills in the setup; you approve with one confirmation
+5. Ignition: roles work, actions pass the gate, everything is logged — violations get blocked in real time
+
+## Repository layout
+
+- `src/` — all code (UI, gate engine, tool executors, routing)
+- `templates/` — five dynasty templates (Qin · Han · Tang · Song · Ming)
+- `examples/` — demo world with fake data, runnable standalone
+- `start.bat` — source-mode fallback
+- `config.example.yaml` — placeholder config
+
+## License
+
+Apache-2.0
+
+---
+
+[中文说明见下方 / Chinese version below](#ordershift中文)
+
+# OrderShift（中文）
 
 **把「治理」装进每个团队的桌面。**
 
@@ -14,14 +51,6 @@
 2. **五千年移植** —— 你的 AI 团队就是一家数字官僚机构。治它如治国：五千年治理建制，直接搬进参数。
 3. **家主主位不主事** —— 你只保留一个动作：批红。AI 提案，你签字，签字之前什么都不执行。签发权永不让渡。
 4. **软硬分界** —— 道德进提示词（软），法律进闸门（硬）。硬约束不托付给可以被引导的提示词层。
-
-## 抄不走的三堵墙
-
-开源的是代码，护住的是三层工艺：
-
-- **参数墙**：那条拦截线有多高，就是产品本身
-- **工艺墙**：参数怎么炼出来的，连来源方法都不讲
-- **判例墙**：每一件越界判例都是在真实客户身上踩出来的，时间不可压缩
 
 ## 五步上手（v0.1.0 发布时附真命令）
 
