@@ -17,7 +17,7 @@ build_cockpit_data.py — 公署驾驶舱真数据接入器（工部 · 机械�
 白话转写：
   基础=模板转写（只改说法不改事实，凭据必留）。
   升级槽=本地模型：设环境变量 COCKPIT_MODEL_URL（OpenAI 兼容 /v1/chat/completions，
-  如 llmzhongzhuan http://192.168.10.17:5234），可选 COCKPIT_MODEL_KEY / COCKPIT_MODEL。
+  如 本机中转 http://127.0.0.1:5234），可选 COCKPIT_MODEL_KEY / COCKPIT_MODEL。
   调用失败自动回落模板，nl_src 标注 'tpl'/'model'。
 
 纪律：本脚本只生成投影数据，不写任何真源；凭据从原文提取，缺失则留空不编造。
