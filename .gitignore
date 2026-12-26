@@ -13,6 +13,7 @@
 !templates/
 !examples/
 !desktop/
+!docs/
 
 # desktop 层内排除：构建产物零 commit（GD-2026-12-27-02 步4）
 desktop/node_modules/
