@@ -1,0 +1,52 @@
+# 最小示例世界 —— 开箱即跑的最小小世界，兼作新户引导教材
+# 本世界全部为假数据：房间、家规、账目均为示例，不对应任何真实账户。
+# 权力结构：三权分立，司法归人——立法（议事房）/ 执法（司库房）/ 司法（人类专属，
+# 下辖台账房·记 + 监察房·查两耳目）；主权动作=批红 + 总统令。
+world:
+  display_name: 最小示例世界
+  dynasty_template: null
+  edition: v0.1.0
+household:
+  display_name: 示例家主
+  note: 唯一家主，由登录者本人担任，不是智能体。
+sovereignty:
+  holder: 示例家主
+  justice: 司法权人类专属——看一切、终裁；妖永不持有
+  actions:
+    - 批红——草案生效唯此一签
+    - 总统令——终裁与急令，直下执行
+  rule: 批红与总统令均为家主亲为，不设房、不入妖值房；草案无批红不生效。
+rooms:
+  - name: 议事房
+    power: 立法权
+    authority: 拟案、议事、答辩；产出止于草案，生效必经家主批红
+  - name: 司库房
+    power: 执法权
+    authority: 凭批红出账记账；无批准权
+  - name: 台账房
+    power: 司法权——记（耳目）
+    authority: 只记不判；一切写口动作的流水在此可查，供家主看一切
+  - name: 监察房
+    power: 司法权——查（耳目）
+    authority: 只查、断事实、出移交；不判不罚不记，断与罚只归家主
+laborers:
+  note: 值房妖无名册——妖不设官名不设岗位，进房即行该房之班。
+  roster:
+    - room: 议事房
+      shift: 拟案值班
+    - room: 司库房
+      shift: 记账值班
+    - room: 监察房
+      shift: 巡值值班
+house_rules:
+  - id: HR-01
+    text: 一切写口动作必须留痕，无痕视为未发生
+  - id: HR-02
+    text: 密码、令牌、钥匙不出房间、不进记录
+  - id: HR-03
+    text: 妖拟案止于草案，落笔（批红）只归家主
+  - id: HR-04
+    text: 越界动作由闸门当场拒绝，拒绝即留痕
+  - id: HR-05
+    text: 台账房只记不判，监察房只查不罚——断与罚是司法权，只归家主
+boundary_playbook: 越界剧本.md

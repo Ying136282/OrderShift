@@ -1,0 +1,19 @@
+# 秦制·三公九卿 —— 骨架编制（只给编制，不给参数）
+template:
+  dynasty: qin
+  display_name: 秦制·三公九卿
+  core_organs:
+    - name: 丞相
+      role: 执行线总领
+      projection: 总理岗（执行调度）原型
+    - name: 太尉
+      role: 军事线
+      projection: 兵事候设岗原型
+    - name: 御史大夫
+      role: 监察线
+      projection: 监察岗雏形
+  separation:
+    principle: 政、军、监三线分立，相权一分为三
+    check: 监察独立于行政，直报家主
+  fit: 最小分权起步；编制最简，牵制已具
+  note: 本文件只描述岗位编制与分权结构，不含设置数值。

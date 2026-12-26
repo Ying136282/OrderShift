@@ -1,0 +1,25 @@
+# 明制·内阁批红 —— 骨架编制（只给编制，不给参数）
+template:
+  dynasty: ming
+  display_name: 明制·内阁批红
+  core_organs:
+    - name: 内阁
+      role: 票拟（拟意见、拟方案）
+      projection: 家老原型（只起草、只议事、止于批红）
+    - name: 六部
+      role: 执行线
+      projection: 执行分组（吏/户/礼/工/商对应分组行）
+    - name: 都察院
+      role: 监察稽查
+      projection: 家督+监察岗原型
+    - name: 厂卫
+      role: 独立稽查，直属家主
+      projection: 独立审计探针原型
+    - name: 司礼监
+      role: 批红掌印
+      projection: 家主本人（批红岗不授智能体）
+  separation:
+    principle: 票拟与批红分离——内阁拟得再好，落笔生效只在掌印一签
+    check: 批红永不让渡，签发权不进任何执行链
+  fit: 主权敏感团队；示例世界底板
+  note: 本文件只描述岗位编制与分权结构，不含设置数值。

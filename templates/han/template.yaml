@@ -1,0 +1,16 @@
+# 汉制·尚书台 —— 骨架编制（只给编制，不给参数）
+template:
+  dynasty: han
+  display_name: 汉制·尚书台
+  core_organs:
+    - name: 三公
+      role: 名义高位，虚位
+      projection: 荣誉衔，不掌实权
+    - name: 尚书台
+      role: 机要秘书班子，实权枢纽
+      projection: 办公厅原型（文书、分诊、路由）
+  separation:
+    principle: 秘书班子分相权，机要直通家主
+    check: 尚书台出令须家主印
+  fit: 家主亲领机要的小团队；沟通链最短
+  note: 本文件只描述岗位编制与分权结构，不含设置数值。
