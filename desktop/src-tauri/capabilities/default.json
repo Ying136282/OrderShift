@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "OrderShift 默认授权（窗口默认权限·core 命名空间）",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

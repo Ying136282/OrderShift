@@ -130,6 +130,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
   <span class="tag">只读投影 · 法是内核</span>
   <span id="zong">—</span>
   <span id="gen">—</span>
+  <a id="settingsLink" href="settings.html" title="设置" style="flex:0 0 auto;color:var(--tx2);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:2px 10px">⚙ 设置</a>
 </div>
 
 <div id="grid">
@@ -418,6 +419,32 @@ $("md-copy").onclick = () => { const t=$("md-text"); t.removeAttribute("readonly
       var q = (inp.value || "").trim(); if (!q) return;
       inp.value = ""; btn.disabled = true;
       addMsg(box, "me", q, "议事厅");
+      /* v0.2.0：应用内直连用户配置 LLM（仅内存·零落账）·浏览器页回退原 SSE 通道 */
+      if (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke){
+        var m2 = addMsg(box, "ai stream-cursor", "", "议长席 · LLM 直连");
+        try {
+          var cfg = JSON.parse(localStorage.getItem("os_llm") || "{}");
+          if (!cfg.base) throw new Error("未配置 LLM——请先在设置面板 LLM 册填写");
+          var model = cfg.model || "gpt-4o-mini";
+          var SYSPROMPT = "你是 OrderShift 数字社区的「议长席」，坐于议事厅（立法权所属：只起草、只议事、只答辩，止于批红——批红权与总统令权仅人类家主亲为）。"
+            + "社区治理：三权分立·司法归人——议事房立法、司库房执法、司法归人类家主专属（下辖台账房·记与监察房·查）。"
+            + "纪律：不编造、引凭据、零写口（本对话窗无任何写口）。回答简洁、有据、直击问题。"
+            + "（当前对话仅内存不落账。）";
+          var hist = (window.__ytHist = window.__ytHist || []);
+          hist.push({role:"user", content:q});
+          var msgs = [{role:"system", content:SYSPROMPT}].concat(hist);
+          var reply = await window.__TAURI__.core.invoke("llm_chat", {
+            prov: cfg.prov || "openai", base: cfg.base, model: model, messages: msgs
+          });
+          hist.push({role:"assistant", content:reply});
+          if (hist.length > 20) hist.splice(0, hist.length - 20); // 仅内存环形·零落账
+          finish(m2, "ai", reply, "议长席 · LLM 直连（房间上下文已注入·仅内存不落账）");
+        } catch(e2){
+          finish(m2, "err", (e2 && e2.message) ? e2.message : String(e2), "议长席 · LLM 直连");
+        }
+        btn.disabled = false;
+        return;
+      }
       var m = addMsg(box, "ai stream-cursor", "", "议长席 · 流式接收中");
       var got = false;
       try {
@@ -467,6 +494,32 @@ $("md-copy").onclick = () => { const t=$("md-text"); t.removeAttribute("readonly
       var q = (inp.value || "").trim(); if (!q) return;
       inp.value = ""; btn.disabled = true;
       addMsg(box, "me", q, "书房");
+      /* v0.2.0：应用内 LLM 直连（书房岗只读身份注入·仅内存·零写口）·浏览器页回退原只读口 */
+      if (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke){
+        var m2 = addMsg(box, "ai", "", "书房席 · LLM 直连");
+        try {
+          var cfg = JSON.parse(localStorage.getItem("os_llm") || "{}");
+          if (!cfg.base) throw new Error("未配置 LLM——请先在设置面板 LLM 册填写");
+          var model = cfg.model || "gpt-4o-mini";
+          var SYSPROMPT = "你是 OrderShift 数字社区的「书房席」，坐于书房（room r14·只读检索岗）。"
+            + "职责边界：仅只读问答——台账/流水/资产的检索留痕走读口（本地版检索口未上站，暂无数据可查，如实说明）；写类请求一律拒绝（写类请求零通道）。"
+            + "纪律：不编造、不虚构检索结果、引凭据。回答简洁、有据、直击问题。"
+            + "（当前对话仅内存不落账。）";
+          var hist = (window.__sfHist = window.__sfHist || []);
+          hist.push({role:"user", content:q});
+          var msgs = [{role:"system", content:SYSPROMPT}].concat(hist);
+          var reply = await window.__TAURI__.core.invoke("llm_chat", {
+            prov: cfg.prov || "openai", base: cfg.base, model: model, messages: msgs
+          });
+          hist.push({role:"assistant", content:reply});
+          if (hist.length > 20) hist.splice(0, hist.length - 20);
+          finish(m2, "ai", reply, "书房席 · LLM 直连（只读身份注入·仅内存不落账）");
+        } catch(e2){
+          finish(m2, "err", (e2 && e2.message) ? e2.message : String(e2), "书房席 · LLM 直连");
+        }
+        btn.disabled = false;
+        return;
+      }
       var m = addMsg(box, "ai", "", "书房席 · 查询中");
       try {
         var res = await fetch("/ask", {method:"POST", headers:{"Content-Type":"application/json"},
