@@ -5,6 +5,7 @@
 # 根级显式放行
 !.gitignore
 !README.md
+!CATALOG.md
 !LICENSE
 !VERSION
 !config.example.yaml
