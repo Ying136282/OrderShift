@@ -15,6 +15,8 @@
 !examples/
 !desktop/
 !docs/
+# GD-2026-12-28-04 批红放行·default_world 三件为产品必需批红件
+!default_world/
 
 # desktop 层内排除：构建产物零 commit（GD-2026-12-27-02 步4）
 desktop/node_modules/

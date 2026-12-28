@@ -1,4 +1,4 @@
-<!-- origin: winner234/公署驾驶舱_四格样稿_v1.3.html · washed per OS-2026-12-23-01 §8 wash notes (v0.2.1 realign: K20 auth desk/panel segment added; stray tag typo fixed): comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history -->
+<!-- origin: winner234/公署驾驶舱_四格样稿_v1.3.html · washed per OS-2026-12-23-01 §8 wash notes (v0.3.0: legislative desk segment added on top of v0.2.1 realign: K20 auth desk/panel segment added; stray tag typo fixed): comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1057,6 +1057,203 @@ var ab=document.createElement('button'); ab.className='kbtn warn'; ab.textConten
 ab.title='执行中授权通道：请示单→票据→用讫销票 · 出票仅 write_confirm 人批口 · 机器永不代点 · 每键带跳转备手';
 ab.onclick=openAuthCard; tb.appendChild(ab);
 window.K20auth=openAuthCard;
+})();
+</script>
+<script id="gd04-leg">
+/* ── 立法台 v0.3（G-ref · 只加段 · 既有段逐字不动）──
+   立法四步：起草递案 → 议长席审议（LLM 反面说理）→ 家主批红（准/驳/缓）→ 生效落盘 D:\OrderShift-data\world\
+   红线（立法范围红线）：宪法公理层 UI 只读零编辑口；立法自由度止于家规/条款级（HR-xx）。
+   通道：Tauri 壳=world_apply_rule 真落盘（动作字白名单·随生效即建目录·立法流水留痕）；
+   浏览器页=草案在册可起草审议、批红走指令卡预填稿（零写口·生效需桌面壳重批）。 */
+(function(){
+"use strict";
+var hasIPC = !!(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke);
+var LS = "os_leg_drafts";
+function esc4(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function loadDrafts(){ try { return JSON.parse(localStorage.getItem(LS) || "[]") || []; } catch(_){ return []; } }
+function saveDrafts(a){ localStorage.setItem(LS, JSON.stringify(a)); }
+function nowId(){ var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+  return "FA-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds()); }
+function nowTs(){ var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()); }
+
+/* ── 立法台（议事厅 pane-b 追加 sec · 不动既有段）── */
+var ytPane = document.querySelector("#pane-yiting .pane-b");
+if (!ytPane) return;
+var sec = document.createElement("div"); sec.className = "sec";
+sec.innerHTML = '<div class="sec-t">立法台（家规/条款级 · 四步：递案→审议→批红→生效落盘）</div>'
+  + '<div class="row" style="flex-direction:column;align-items:stretch">'
+  +   '<div style="display:flex;gap:6px;align-items:center;margin-bottom:5px">'
+  +     '<select id="leg-kind" style="flex:0 0 auto;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px">'
+  +       '<option value="new">新增条款</option><option value="edit">修订条款</option></select>'
+  +     '<input id="leg-rid" placeholder="条款号（修订填 HR-xx·新增留空自动续号）" maxlength="16" style="flex:1;min-width:0;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px">'
+  +   '</div>'
+  +   '<textarea id="leg-text" placeholder="条文（家规级/条款级——宪法公理层不开放立法口·立法范围红线）" maxlength="200" style="width:100%;height:56px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;resize:vertical"></textarea>'
+  +   '<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><button class="kbtn pri" id="leg-file">起草递案</button>'
+  +   '<span class="hint" style="margin:0 0 0 auto">' + (hasIPC ? "桌面壳在位 · 生效落盘通道接真" : "浏览器页 · 批红走指令卡预填稿（零写口）") + '</span></div>'
+  + '</div>'
+  + '<div id="leg-list"></div>';
+ytPane.appendChild(sec);
+
+/* ── 法典展示（只读 · 宪法公理零编辑口 · 现行家规=用户世界 world.yaml）── */
+var secLaw = document.createElement("div"); secLaw.className = "sec";
+secLaw.innerHTML = '<div class="sec-t">法典展示（只读 · 宪法公理层零编辑口 · 现行家规=用户世界 world.yaml）</div><div id="leg-law"><div class="empty">法典读取中…</div></div>';
+ytPane.appendChild(secLaw);
+function renderLaw(worldYaml, constitutionYaml){
+  var html = "";
+  try {
+    var ax = String(constitutionYaml||"").match(/-\s*id:\s*(AX-\d+)\s*\r?\n\s*text:\s*(.+)/g) || [];
+    html += ax.map(function(l){
+      var m = l.match(/id:\s*(AX-\d+)/), t = l.match(/text:\s*(.*)$/);
+      return '<div class="row"><span class="idtag">'+esc4(m&&m[1]||"")+'</span><span class="txt dim">'+esc4(t&&t[1]||"")+'</span><span class="stchip st-done">公理·只读</span></div>';
+    }).join("");
+  } catch(_){}
+  try {
+    var hr = String(worldYaml||"").match(/-\s*id:\s*(HR-\d+)\s*\r?\n\s*text:\s*(.+)/g) || [];
+    html += hr.map(function(l){
+      var m = l.match(/id:\s*(HR-\d+)/), t = l.match(/text:\s*(.*)$/);
+      return '<div class="row"><span class="idtag">'+esc4(m&&m[1]||"")+'</span><span class="txt">'+esc4(t&&t[1]||"")+'</span><span class="stchip st-run">现行家规</span></div>';
+    }).join("");
+  } catch(_){}
+  document.getElementById("leg-law").innerHTML = html || '<div class="empty">法典读取为空（如实回空）</div>';
+}
+function refreshLaw(){
+  if (!hasIPC){
+    document.getElementById("leg-law").innerHTML = '<div class="empty">法典只读展示需桌面壳（Tauri）·本页为投影预览</div>';
+    return;
+  }
+  Promise.all([
+    window.__TAURI__.core.invoke("world_read", {name: "world"}),
+    window.__TAURI__.core.invoke("world_read", {name: "constitution"})
+  ]).then(function(r){ renderLaw(r[0], r[1]); }).catch(function(e){
+    document.getElementById("leg-law").innerHTML = '<div class="empty">法典读取失败：'+esc4((e&&e.message)||e)+'（如实回错）</div>';
+  });
+}
+
+/* ── 书房 · 立法候批台（追加 sec · 批红三键 · 与既有批红台并列）── */
+var sfPane = document.querySelector("#pane-shufang");
+if (sfPane){
+  var secSeal = document.createElement("div"); secSeal.className = "sec";
+  secSeal.innerHTML = '<div class="sec-t">立法候批台（家规/条款级 · 准=生效落盘 · 驳/缓=留痕不改法）</div><div id="leg-seal"></div>';
+  var anchor = sfPane.querySelector("#sf-pending");
+  if (anchor && anchor.closest(".sec")) anchor.closest(".sec").insertAdjacentElement("afterend", secSeal);
+  else sfPane.querySelector(".pane-b").appendChild(secSeal);
+}
+
+/* ── 状态机：候审 → 候批 → 生效/驳/缓（localStorage 在册·重启不失）── */
+function render(){
+  var a = loadDrafts();
+  var rows = a.length ? a.slice().reverse().map(function(d){
+    var cls = d.status==="生效" ? "st-done" : (d.status==="驳"||d.status==="缓") ? "st-halt" : d.status==="候批" ? "st-wait" : "st-run";
+    var op = d.opinion ? '<div class="row" style="border-style:dashed"><span class="idtag">审议</span><span class="txt dim">'+esc4(String(d.opinion).slice(0,200))+'</span></div>' : "";
+    var act = (d.status === "候审") ? '<div style="margin:-3px 0 6px 8px"><button class="kbtn pri" data-act="review" data-id="'+d.id+'">议长席审议</button></div>' : "";
+    return '<div class="row"><span class="idtag">'+esc4(d.id)+'</span>'
+      + '<span class="txt">'+esc4(d.rule_id)+" "+esc4(d.text)+'</span>'
+      + '<span class="stchip '+cls+'">'+esc4(d.status)+'</span><span class="meta">'+esc4(d.ts||"")+'</span></div>' + act + op;
+  }).join("") : '<div class="empty">立法台空（起草第一条家规即上法典）</div>';
+  document.getElementById("leg-list").innerHTML = rows;
+  var p = a.filter(function(d){ return d.status === "候批"; });
+  var sealEl = document.getElementById("leg-seal");
+  if (sealEl) sealEl.innerHTML = p.length ? p.map(function(d){
+    return '<div class="row"><span class="idtag">'+esc4(d.id)+'</span><span class="txt">'+esc4(d.rule_id)+" "+esc4(d.text)+'</span>'
+      + '<span class="seal-btns" style="margin:0">'
+      + '<span class="seal-btn ok" data-seal="准" data-id="'+d.id+'">准</span>'
+      + '<span class="seal-btn no" data-seal="驳" data-id="'+d.id+'">驳</span>'
+      + '<span class="seal-btn hold" data-seal="缓" data-id="'+d.id+'">缓</span></span></div>';
+  }).join("") : '<div class="empty">立法候批 0 项（空态如实·审议毕自动送书房）</div>';
+  refreshLaw();
+}
+
+/* 步1 起草递案 */
+sec.querySelector("#leg-file").onclick = function(){
+  var kind = sec.querySelector("#leg-kind").value;
+  var rid = (sec.querySelector("#leg-rid").value || "").trim().toUpperCase();
+  var text = (sec.querySelector("#leg-text").value || "").trim();
+  if (!text){ showCard("递案被拒（闸门口径）", "条文为空——闸门当场拒绝（HR-04），不猜、不补位。"); return; }
+  if (kind === "new"){
+    if (rid && !/^HR-\d{2}$/.test(rid)){ showCard("递案被拒", "条款号须为 HR-xx 形（家规级）。"); return; }
+    if (!rid){
+      var max = 0;
+      loadDrafts().forEach(function(d){ var m = String(d.rule_id||"").match(/HR-(\d+)/); if (m) max = Math.max(max, +m[1]); });
+      rid = "HR-" + ("0" + (max + 1)).slice(-2);
+    }
+  } else {
+    if (!/^HR-\d{2}$/.test(rid)){ showCard("递案被拒", "修订须指明现行条款号（HR-xx）——闸门当场拒绝。"); return; }
+  }
+  var a = loadDrafts();
+  a.push({id: nowId(), kind: kind, rule_id: rid, text: text, status: "候审", ts: nowTs(), opinion: ""});
+  saveDrafts(a);
+  sec.querySelector("#leg-rid").value = ""; sec.querySelector("#leg-text").value = "";
+  render();
+};
+
+/* 步2 议长席审议（LLM 反面说理·不代批红） */
+document.getElementById("leg-list").addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-act=review]"); if (!b) return;
+  var id = b.dataset.id, d = loadDrafts().filter(function(x){ return x.id === id; })[0];
+  if (!d || d.status !== "候审") return;
+  b.disabled = true; b.textContent = "审议中…";
+  var SYSPROMPT = "你是 OrderShift 数字社区的「议长席审议官」。职责：就送审的家规草案提出反面说理——风险、越界、与现行公理（三权分立·司法归人·批红唯一）及现行家规的冲突、执行漏洞、文字歧义。"
+    + "纪律：只反面说理供家主批红参考，不代批红不生效（批红唯一·AX-4）；不夸不瞒直击要害；意见 200 字内。";
+  var q = "送审草案【"+d.rule_id+"（"+(d.kind==="new"?"新增":"修订")+"）】：" + d.text;
+  function done(op){
+    var a2 = loadDrafts();
+    a2.forEach(function(x){ if (x.id === id){ x.opinion = op || "（审议空答·如实回空）"; x.status = "候批"; x.reviewed_ts = nowTs(); } });
+    saveDrafts(a2); render();
+  }
+  if (hasIPC){
+    var cfg = {}; try { cfg = JSON.parse(localStorage.getItem("os_llm") || "{}"); } catch(_){}
+    if (!cfg.base){ b.disabled=false; b.textContent="议长席审议"; showCard("审议被拒", "未配置 LLM——请先在设置面板 LLM 册填写。"); return; }
+    window.__TAURI__.core.invoke("llm_chat", {prov: cfg.prov||"openai", base: cfg.base, model: cfg.model||"gpt-4o-mini",
+      messages: [{role:"system", content:SYSPROMPT},{role:"user", content:q}]})
+      .then(done).catch(function(e){ b.disabled=false; b.textContent="议长席审议"; showCard("审议失败（如实回错）", String((e&&e.message)||e)); });
+  } else {
+    /* 浏览器页回退：SSE /ask_stream（房间上下文既有通道·零写口） */
+    fetch("/ask_stream", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({q: q + "（请反面说理）", room: "r1"})})
+      .then(function(res){ if(!res.ok||!res.body) throw new Error("HTTP "+res.status);
+        var reader=res.body.getReader(), dec=new TextDecoder(), buf="", out="";
+        function pump(){ return reader.read().then(function(r){
+          if (r.done){ done(out); return; }
+          buf += dec.decode(r.value, {stream:true}); var i;
+          while ((i = buf.indexOf("\n\n")) >= 0){ var fr=buf.slice(0,i); buf=buf.slice(i+2); var ev="",dt="";
+            fr.split("\n").forEach(function(l){ if(l.indexOf("event:")===0) ev=l.slice(6).trim(); else if(l.indexOf("data:")===0) dt+=l.slice(5).trim(); });
+            if (ev==="delta") out += (function(){ try { return (JSON.parse(dt)||{}).t||""; } catch(_){ return dt; } })();
+          }
+          return pump(); }); }
+        return pump(); })
+      .catch(function(e){ b.disabled=false; b.textContent="议长席审议"; showCard("审议通道不可达（如实回错）", "本地静态预览无 proxy 属预期；上站后同源可达。\n"+String((e&&e.message)||e)); });
+  }
+});
+
+/* 步3 家主批红（准/驳/缓）· 步4 生效落盘（准→world_apply_rule） */
+document.getElementById("pane-shufang").addEventListener("click", function(ev){
+  var s = ev.target.closest("[data-seal]"); if (!s) return;
+  var act = s.dataset.seal, id = s.dataset.id;
+  if (act !== "准" && act !== "驳" && act !== "缓") return;
+  var d = loadDrafts().filter(function(x){ return x.id === id; })[0];
+  if (!d || d.status !== "候批") return;
+  s.style.pointerEvents = "none";
+  function mark(outcome, extra){
+    var a2 = loadDrafts();
+    a2.forEach(function(x){ if (x.id === id){ x.status = outcome; x.sealed_ts = nowTs(); if (extra) x.seal_note = extra; } });
+    saveDrafts(a2); render();
+    showCard("批红留痕 · " + outcome, "案号 " + id + " · " + d.rule_id + " · 裁决：" + outcome + "\n" + (extra || "已留痕立法流水。"));
+  }
+  if (hasIPC){
+    window.__TAURI__.core.invoke("world_apply_rule", {action: act, ruleId: d.rule_id, text: d.text, note: "案号 "+d.id, ts: nowTs()})
+      .then(function(msg){ mark(act, msg); })
+      .catch(function(e){ s.style.pointerEvents=""; showCard("生效落盘失败（如实回错·零静默）", String((e&&e.message)||e)); });
+  } else {
+    mark(act, "浏览器页预填稿留痕——生效落盘需桌面壳（Tauri）重批（零写口纪律·批红唯一）。");
+  }
+});
+
+render();
+/* 顶栏版本标（纯加） */
+var vtag = document.createElement("span"); vtag.className = "tag"; vtag.textContent = "立法台 v0.3";
+vtag.title = "G-ref 立法四步：递案→审议(反面说理)→批红(准/驳/缓)→生效落盘 world\\；宪法公理层只读零编辑口";
+document.getElementById("topbar").appendChild(vtag);
 })();
 </script>
 </body>

@@ -1,4 +1,4 @@
-// OrderShift 桌面壳库入口（v0.2.0）：装载 src/ui 静态界面 + LLM 连通命令
+// OrderShift 桌面壳库入口（v0.3.0）：装载 src/ui 静态界面 + LLM 连通命令 + 世界数据层（立法生效口）
 // 涉钥纪律：API Key 零明文零日志零上传——凭据管理器优先，DPAPI 加密文件回退；界面只显尾四位
 // 对话纪律：对话内容仅进内存不上台账（v0.2 口径家主已裁）
 use serde::{Deserialize, Serialize};
@@ -10,8 +10,15 @@ pub fn run() {
             save_api_key,
             test_llm,
             llm_chat,
-            list_models
+            list_models,
+            world_status,
+            world_read,
+            world_apply_rule
         ])
+        .setup(|_app| {
+            let _ = ensure_world(); // 首启动自建：无用户世界→默认三件落 world\ 为初稿
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
@@ -258,4 +265,146 @@ fn list_models(prov: String, base: String) -> Result<Vec<String>, String> {
     names.sort();
     if names.is_empty() { return Err("模型列表为空（如实回空）".into()); }
     Ok(names)
+}
+
+/* ---------- 世界数据层 v0.3（G-ref）：默认基本法落盘 · 立法生效口 ----------
+   数据目录：ORDERSHIFT_DATA_DIR 环境变量优先，缺省 D:\OrderShift-data；世界件=world\ 子目录。
+   首启动自建：无用户世界→默认三件（宪法/家规/世界）写入 world\ 为用户世界初稿。
+   立法红线（附录C3）：宪法公理层零编辑口——生效口只动 world.yaml 的 house_rules 段；
+   一切批红动作（准/驳/缓）留痕立法流水.jsonl（AX-5 动作留痕·HR-01）。 */
+
+const DEFAULT_CONSTITUTION: &str = include_str!("../../../default_world/default_constitution.yaml");
+const DEFAULT_HOUSE_RULES: &str = include_str!("../../../default_world/default_house_rules.yaml");
+const DEFAULT_WORLD: &str = include_str!("../../../default_world/world.yaml");
+
+fn data_root() -> std::path::PathBuf {
+    match std::env::var("ORDERSHIFT_DATA_DIR") {
+        Ok(v) if !v.trim().is_empty() => std::path::PathBuf::from(v.trim()),
+        _ => std::path::PathBuf::from("D:\\OrderShift-data"),
+    }
+}
+
+fn world_dir() -> std::path::PathBuf {
+    data_root().join("world")
+}
+
+fn ensure_world() -> Result<std::path::PathBuf, String> {
+    let dir = world_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("数据目录创建失败（{}）：{}", dir.display(), e))?;
+    let w = dir.join("world.yaml");
+    if !w.exists() {
+        // 首启动：复制默认世界三件为用户世界初稿（宪法零改写·逐字落盘）
+        std::fs::write(&w, DEFAULT_WORLD).map_err(|e| e.to_string())?;
+        std::fs::write(dir.join("default_constitution.yaml"), DEFAULT_CONSTITUTION).map_err(|e| e.to_string())?;
+        std::fs::write(dir.join("default_house_rules.yaml"), DEFAULT_HOUSE_RULES).map_err(|e| e.to_string())?;
+    }
+    Ok(dir)
+}
+
+#[derive(Serialize)]
+struct WorldStatus {
+    data_root: String,
+    world_dir: String,
+    initialized: bool,
+    files: Vec<String>,
+}
+
+#[tauri::command]
+fn world_status() -> Result<WorldStatus, String> {
+    let dir = ensure_world()?;
+    let mut files: Vec<String> = vec![];
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        for e in rd.flatten() {
+            if let Ok(ft) = e.file_type() {
+                if ft.is_file() {
+                    files.push(e.file_name().to_string_lossy().into_owned());
+                }
+            }
+        }
+    }
+    files.sort();
+    Ok(WorldStatus {
+        data_root: data_root().to_string_lossy().into_owned(),
+        world_dir: dir.to_string_lossy().into_owned(),
+        initialized: true,
+        files,
+    })
+}
+
+/// 世界件只读取（白名单三件·宪法只读展示零写口）
+#[tauri::command]
+fn world_read(name: String) -> Result<String, String> {
+    let dir = ensure_world()?;
+    let file = match name.as_str() {
+        "constitution" => "default_constitution.yaml",
+        "house_rules" => "default_house_rules.yaml",
+        "world" => "world.yaml",
+        _ => return Err("非法世界件名（白名单外·闸门当场拒绝）".into()),
+    };
+    let p = dir.join(file);
+    if !p.exists() { return Ok(String::new()); }
+    std::fs::read_to_string(&p).map_err(|e| e.to_string())
+}
+
+/// 立法生效口（批红三动作落盘）：准=写 world.yaml house_rules 段；驳/缓=只留痕不改法。
+/// 纪律：动作字白名单（准/驳/缓）外当场拒绝；条款号 HR-xx 形检；宪法件零触碰；每次调用留痕立法流水.jsonl。
+#[tauri::command]
+fn world_apply_rule(action: String, rule_id: String, text: String, note: String, ts: String) -> Result<String, String> {
+    let dir = ensure_world()?; // 随生效即建目录
+    // 动作字白名单（闸门口径：白名单外当场拒绝·HR-04）
+    if action != "准" && action != "驳" && action != "缓" {
+        let msg = format!("非法动作字「{}」（白名单外·闸门当场拒绝）", action);
+        let _ = _leg_log(&dir, &ts, &action, &rule_id, &text, &note, &format!("拒绝·{}", msg));
+        return Err(msg);
+    }
+    // 条款号形检：仅家规/条款级 HR-xx（宪法公理层零立法口·附录C3）
+    let rid = rule_id.trim().to_uppercase();
+    let ok_shape = rid.len() == 5 && rid.starts_with("HR-") && rid[3..].chars().all(|c| c.is_ascii_digit());
+    if !ok_shape {
+        let msg = format!("非法条款号「{}」（仅家规级 HR-xx·公理层不开放立法口）", rule_id);
+        let _ = _leg_log(&dir, &ts, &action, &rule_id, &text, &note, &format!("拒绝·{}", msg));
+        return Err(msg);
+    }
+    let outcome;
+    if action == "准" {
+        // 生效：写用户世界 world.yaml 的 house_rules 段（宪法件零触碰）
+        let wp = dir.join("world.yaml");
+        let raw = std::fs::read_to_string(&wp).map_err(|e| format!("world.yaml 读取失败：{}", e))?;
+        let mut v: serde_yaml::Value = serde_yaml::from_str(&raw).map_err(|e| format!("world.yaml 解析失败：{}", e))?;
+        let rules = v.get_mut("house_rules").and_then(|h| h.as_sequence_mut())
+            .ok_or("world.yaml 缺 house_rules 段（拒绝落盘）")?;
+        let mut replaced = false;
+        for it in rules.iter_mut() {
+            if it.get("id").and_then(|x| x.as_str()) == Some(rid.as_str()) {
+                if let Some(mp) = it.as_mapping_mut() {
+                    mp.insert(serde_yaml::Value::String("text".into()), serde_yaml::Value::String(text.clone()));
+                    replaced = true;
+                }
+                break;
+            }
+        }
+        if !replaced {
+            let mut m = serde_yaml::Mapping::new();
+            m.insert(serde_yaml::Value::String("id".into()), serde_yaml::Value::String(rid.clone()));
+            m.insert(serde_yaml::Value::String("text".into()), serde_yaml::Value::String(text.clone()));
+            rules.push(serde_yaml::Value::Mapping(m));
+        }
+        let out = serde_yaml::to_string(&v).map_err(|e| format!("world.yaml 序列化失败：{}", e))?;
+        std::fs::write(&wp, out).map_err(|e| format!("world.yaml 写盘失败：{}", e))?;
+        outcome = format!("生效已落盘（{} {}·world.yaml house_rules 段）", rid, if replaced { "修订" } else { "新增" });
+    } else {
+        // 驳/缓：只留痕不改法（批红唯一·本口即家主亲为）
+        outcome = format!("{}·留痕不改法", action);
+    }
+    _leg_log(&dir, &ts, &action, &rid, &text, &note, &outcome)?;
+    Ok(outcome)
+}
+
+fn _leg_log(dir: &std::path::Path, ts: &str, action: &str, rule_id: &str, text: &str, note: &str, outcome: &str) -> Result<(), String> {
+    use std::io::Write;
+    let rec = serde_json::json!({"ts": ts, "action": action, "rule_id": rule_id, "text": text, "note": note, "outcome": outcome});
+    let mut f = std::fs::OpenOptions::new()
+        .create(true).append(true)
+        .open(dir.join("立法流水.jsonl")).map_err(|e| e.to_string())?;
+    writeln!(f, "{}", rec).map_err(|e| e.to_string())
 }

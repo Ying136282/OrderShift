@@ -23,10 +23,21 @@
 4. The AI fills in the setup; you approve with one confirmation
 5. Ignition: roles work, actions pass the gate, everything is logged — violations get blocked in real time
 
+## Five-minute constitution (v0.3.0)
+
+The app ships with a usable default constitution + house rules (HR-01~05) built in — new users don't start from zero:
+
+Download → install → configure LLM → draft a house rule in the Council Hall → sign it into law. Your first house law is live in five minutes.
+
+- On first launch the default world is copied into your data folder (`ORDERSHIFT_DATA_DIR`, default `D:\OrderShift-data\world\`) as your editable starting point
+- Legislative flow in the Council Hall: draft → Speaker review (LLM argues the *other* side) → your red-ink verdict (approve / reject / hold) → saved to disk
+- The constitution's axiom layer is read-only — your legislative freedom covers house rules and clauses only
+
 ## Repository layout
 
 - `src/` — all code (UI, gate engine, tool executors, routing)
 - `templates/` — five dynasty templates (Qin · Han · Tang · Song · Ming)
+- `default_world/` — the built-in default constitution, house rules and world (your starting point)
 - `examples/` — demo world with fake data, runnable standalone
 - `start.bat` — source-mode fallback
 - `config.example.yaml` — placeholder config
@@ -60,10 +71,21 @@ Apache-2.0
 4. 建账：AI 按骨架填好设置，你批一个「确认」
 5. 点火运行：岗位干活、过闸、留痕，越界拦截随时可看
 
+## 五分钟立宪（v0.3.0）
+
+应用自带一部可用的默认基本法（默认宪法 + 家规 HR-01~05），新用户不从零开始：
+
+> 下载 → 装好 → 配 LLM → 打开议事厅改一条家规 → 批红生效。你的第一部家法五分钟上线。
+
+- 首启动自动把默认世界三件落到你的数据目录（`ORDERSHIFT_DATA_DIR`，缺省 `D:\OrderShift-data\world\`）作可编辑初稿
+- 议事厅立法四步：起草递案 → 议长席审议（LLM 反面说理）→ 家主批红（准/驳/缓）→ 生效落盘
+- 宪法公理层只读不可改——立法自由度止于家规/条款级
+
 ## 目录
 
 - `src/` —— 全部代码（界面、闸门引擎、工具执行器、路由）
 - `templates/` —— 五朝骨架（秦·汉·唐·宋·明）
+- `default_world/` —— 内置默认基本法三件（宪法/家规/世界·新用户真实起点）
 - `examples/` —— 明制示例世界（假数据，可独立运行）
 - `start.bat` —— 源码路径兜底
 - `config.example.yaml` —— 假值配置
