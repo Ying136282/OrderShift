@@ -908,6 +908,74 @@ def 失败预算累计核(state):
              'text': '〔候办触发〕失败预算累计核：%s——候裁标记出（处置=停用候裁，非自动停械），处置候文书批红。' % why}]
 
 
+# ── 席间送达月检对账（候办月检回退率对账目·G-ref 件3）：
+# 每月首检与候办月检同轮（state 月标记 _送达对账·同月幂等防双发）；四目=当月免批修正数/放行数/回退数/回退率，
+# 落候办册对账行留痕（行型=送达对账·只加行）；数据源=席间送达台账（类目=A档修正件 到达行）＋送达免批清单
+# （在役阈值目/生长期口径）＋写口闸流水（候件续跑放行行·拒绝行按关联单号机械匹配·零裁量）；
+# 生长期（清单生效起 90 天或前 20 件·先到为准）只记不判硬编码；
+# 在役期回退率超阈值目→大厅句提醒（仅提醒不执行·降档动作=清单状态改停用走修法程序候批·授权可被数据收回）。
+# 路径 config 占位：数据目录可经环境变量覆盖，缺省落 repo demo_data（示例世界口径·真实部署由部署方配置）
+_DATA_DIR = os.environ.get('ORDERSHIFT_DATA_DIR') or os.path.join(os.path.dirname(DIR), 'demo_data')
+送达台账_FP = os.path.join(_DATA_DIR, 'hall_delivery_ledger.jsonl')
+免批清单_FP = os.path.join(_DATA_DIR, 'delivery_exempt_list.jsonl')
+送达生长期末日 = '2027-03-27'  # 清单生效+90 天（生长期口径·硬编码只记不判）
+送达生长期件数 = 20            # 前 20 件（先到为准）
+投递械_FP = os.path.join(DIR, '..', 'executors', 'hall_mail_deliverer.py')
+
+
+def 席间送达月检对账(state):
+    ym = now().strftime('%Y-%m')
+    if state.get('_送达对账') == ym:
+        return []
+    state['_送达对账'] = ym
+    try:
+        rows = []
+        for l in open(送达台账_FP, encoding='utf-8'):
+            try:
+                rows.append(json.loads(l))
+            except Exception:
+                pass
+    except Exception:
+        rows = []
+    到达 = [r for r in rows if r.get('行型') == '信箱行' and r.get('类目') == 'A档修正件'
+            and str(r.get('投递时刻', '')).startswith(ym)]
+    单号集 = {r.get('关联单号') for r in 到达 if r.get('关联单号')}
+    免批修正数 = len(到达)
+    放行数 = 回退数 = 0
+    try:
+        for l in open(闸流水_FP, encoding='utf-8'):
+            try:
+                j = json.loads(l)
+            except Exception:
+                continue
+            if not str(j.get('时刻', '')).startswith(ym):
+                continue
+            blob = str(j.get('备注', '')) + str(j.get('原因', '')) + str(j.get('凭据', ''))
+            if j.get('口名') == '候件续跑' and any(号 and 号 in blob for 号 in 单号集):
+                放行数 += 1
+            if j.get('放行/拒绝') == '拒绝' and any(号 and 号 in blob for 号 in 单号集):
+                回退数 += 1
+    except Exception:
+        pass
+    回退率 = round(回退数 / 免批修正数, 4) if 免批修正数 else None
+    生长期 = now().strftime('%Y-%m-%d') <= 送达生长期末日 and 免批修正数 < 送达生长期件数
+    判定 = '生长期只记不判（90 天或前 20 件先到为准·硬编码）' if 生长期 else '在役期对账（阈值读送达免批清单在役行阈值目）'
+    row = {'行型': '送达对账', '月份': ym, '免批修正数': 免批修正数, '放行数': 放行数,
+           '回退数': 回退数, '回退率': '—' if 回退率 is None else 回退率, '判定': 判定,
+           '时刻': stamp(), '数据源': '席间送达台账+送达免批清单+写口闸流水',
+           '凭据': 'G-ref 件3（送达月检对账四目）'}
+    try:
+        with open(候办册_FP, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row, ensure_ascii=False) + '\n')
+    except Exception:
+        return []
+    wgate.log('r14', '送达对账', '放行', '', '月检四目=免批修正%d/放行%d/回退%d/回退率%s（%s）'
+              % (免批修正数, 放行数, 回退数, '—' if 回退率 is None else 回退率, 判定))
+    return [{'room': 'r14', 'name': '书房', 'time': stamp(),
+             'text': '〔月检〕席间送达对账四目：免批修正 %d / 放行 %d / 回退 %d / 回退率 %s（%s）。'
+                     % (免批修正数, 放行数, 回退数, '—' if 回退率 is None else 回退率, 判定)}]
+
+
 # ── 变化驱动（G-ref 件6·《模型分层调度办法》第八条）：直通与巡检优先变化驱动，
 #    状态无变化不动作、不落盘、不传帧。汇报签名=任务+台账尾窗（剔除 daemon 自产句〔值守〕/〔机器〕/
 #    〔候办触发〕前缀行，防自产句自触发永转）；投影同步签名=daemon 大厅句文件 md5。
@@ -1041,12 +1109,25 @@ def main():
         msgs.extend(械月检两核(state))
         # 失败预算累计核（械族细则 v1.4 第十五条 5·G-ref 件6 新目首跑）：与械月检两核同轮，报警出候裁标记不阻塞
         msgs.extend(失败预算累计核(state))
+        # 席间送达月检对账（G-ref 件3）：与候办月检同轮，四目落候办册行留痕，生长期只记不判
+        msgs.extend(席间送达月检对账(state))
+        # 席间投递值守段（信使怪带跑·G-ref 件1）：五分钟节流静默跑投递械 --投递
+        # （零新增进程·投递械内过闸留痕；值守带跑失败不阻塞主环·候件探针与月检口径不受影响）
+        if now().timestamp() - state.get('_投递值守', 0) >= 300:
+            state['_投递值守'] = now().timestamp()
+            try:
+                import subprocess as _sp
+                _sp.run([sys.executable, 投递械_FP, '--投递'],
+                        stdout=_sp.PIPE, stderr=_sp.STDOUT, timeout=60, cwd=DIR)
+            except Exception as _e:
+                print('[%s] 席间投递值守异常（不阻塞）：%s' % (stamp(), type(_e).__name__))
         if msgs:
             emit(msgs, sch, state)
             print('[%s] 发出 %d 条自动汇报' % (stamp(), len(msgs)))
         if msgs or len(state.get('late', [])) != n0 or state.get('_候办月检') \
                 or state.get('_册外月检') or state.get('_值域月检') or state.get('_格械月检') \
-                or state.get('_械月检两核') or state.get('_失败预算核'):
+                or state.get('_械月检两核') or state.get('_失败预算核') \
+                or state.get('_送达对账') or state.get('_投递值守'):
             json.dump(state, open(state_fp, 'w', encoding='utf-8'))
         # 数据保鲜·驾驶舱上站同步（工单 G-ref 第4步·machine job·非席位任务）
         # schedule.site_sync.enabled 开关；every_min 间隔跑 tools/驾驶舱上站.py（builder 产出→镜像通道推上站）

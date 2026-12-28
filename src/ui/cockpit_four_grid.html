@@ -1,4 +1,4 @@
-<!-- origin: winner234/公署驾驶舱_四格样稿_v1.2.html · washed per OS-2026-12-23-01 §8 wash notes: comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history -->
+<!-- origin: winner234/公署驾驶舱_四格样稿_v1.3.html · washed per OS-2026-12-23-01 §8 wash notes (v0.2.1 realign: K20 auth desk/panel segment added; stray tag typo fixed): comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; fresh commit, no history -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -837,7 +837,7 @@ function popChat(key){
     var pb=sec.querySelector('.kbtn'); if(pb) pb.textContent='弹出';
   };
   var info = isYt
-    ? '<div class="drow"><span class="k">纪律锚点</span><span class="a">岗位纪律 · 只起草只答辩 · 禁执行口</span>span></div>'
+    ? '<div class="drow"><span class="k">纪律锚点</span><span class="a">岗位纪律 · 只起草只答辩 · 禁执行口</span></div>'
       +'<div class="drow"><span class="k">通道</span><span class="a">POST /ask_stream（SSE · room=r1 · proxy 侧查表路由）</span></div>'
       +'<div class="drow"><span class="k">红线</span><span class="a">零写口 · 批红仍走批复台预填稿与批红闸</span></div>'
     : '<div class="drow"><span class="k">序列声明</span><span class="a">书房=主权直属 · 不进三权序列</span></div>'
@@ -934,6 +934,129 @@ window.addEventListener('click', function once(){
   if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   window.removeEventListener('click', once);
 });
+})();
+</script>
+<script id="k20-j1">
+/* ── K20 v1.3 件3 授权台+授权栏（只加段 · G-ref · 零写口 · 出票仅 write_confirm 人批口 · 机器永不代点）──
+   书房格授权台入口（只读·候批请示单+涉钥分流标注+展开授权栏）；
+   授权栏与批红栏并列三键：准=经既有 write_confirm 60秒窗法定页人批（iframe 内嵌+↗ 跳转备手）；
+   驳=转卡点候裁回流（预填指令卡零写口）；缓=挂起（预填指令卡零写口·后序无依赖件照常）；
+   涉钥自动分流承治理方案稿第四节 A/B/C：行文本命中钥形即标注「走批红栏(B)/票据道(C)」不出票；
+   渲染真源=COCKPIT_DATA.auth_book（真源39·只读投影）· 本段零 fetch 零写口字段 · 双窗对话零改动（K17 回归不动）。 */
+(function(){
+"use strict";
+var D = window.COCKPIT_DATA || {};
+var K19 = window.K19;
+function esc3(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
+var U_WC = 'https://gov.example.com/write_confirm';
+var U_QC = 'https://gov.example.com/qiancheng.html';
+var KEY_SHAPE = /钥|key|token|secret|passwd|password|密钥|秘钥/i;
+function isKeyRow(r){ return KEY_SHAPE.test([r["请求什么"],r["风险面"],r["为什么"]].join(' ')); }
+function authRows(){
+  var rows=(D.auth_book&&D.auth_book.rows||[]);
+  return {
+    qs: rows.filter(function(r){ return r["行式"]==="请示单" && r["状态"]==="候批"; }),
+    pj: rows.filter(function(r){ return r["行式"]==="放行票据"; }).slice(-8).reverse(),
+    xt: rows.filter(function(r){ return r["行式"]==="销票"; }).slice(-8).reverse(),
+    all: rows
+  };
+}
+function qsRow(r){
+  var keyed=isKeyRow(r);
+  return '<div class="row"><span class="idtag">'+esc3(r["请示号"]||"")+'</span>'
+    +'<span class="txt">'+esc3(r["请求什么"]||"")+'</span>'
+    +'<span class="stchip '+(keyed?'st-halt':'st-wait')+'">'+(keyed?'涉钥·分流不出票':'零涉钥·候批')+'</span>'
+    +'<span class="meta">'+esc3(r["工单"]||"")+(r["件步"]?("·"+esc3(r["件步"])):"")+'</span></div>';
+}
+/* ── 书房格授权台（DOM 纯加 · 批红台 sec 旁并列 · 不动既有行）── */
+(function(){
+  var pane=document.getElementById('pane-shufang'); if(!pane) return;
+  var sec=document.createElement('div'); sec.className='sec';
+  var a=authRows();
+  var list=a.qs.length ? a.qs.map(qsRow).join("") : '<div class="empty">授权台候批 0 项（空态如实·请示单到簿后自动接真数据）</div>';
+  sec.innerHTML='<div class="sec-t">授权台（K20 · 只读 · 待授权请示单）</div>'+list
+    +'<div class="hint">授权≠批红分通道 · 出票仅 write_confirm 人批口（法定页人类亲为·机器永不代点）· 涉钥自动分流不出票 · '
+    +'<button class="kbtn" id="k20-desk-more">展开授权栏</button></div>';
+  var anchor=pane.querySelector('#sf-pending');
+  if(anchor && anchor.closest('.sec')) anchor.closest('.sec').insertAdjacentElement('afterend', sec);
+  else pane.appendChild(sec);
+  var btn=sec.querySelector('#k20-desk-more');
+  if(btn) btn.onclick=function(){ window.K20auth && window.K20auth(); };
+})();
+/* ── 授权栏（与批红栏并列 · 三键 · 每键跳转备手）── */
+function authBody(){
+  var a=authRows();
+  var qsList=a.qs.length ? a.qs.map(qsRow).join("") : '<div class="empty">候批 0 项（空态如实）</div>';
+  var pjList=a.pj.length ? a.pj.map(function(r){
+    return '<div class="row"><span class="idtag">'+esc3(r["票据号"]||"")+'</span>'
+      +'<span class="txt dim">'+esc3(r["限单"]||"")+(r["限步"]?("·"+esc3(r["限步"])):"")+'</span>'
+      +'<span class="stchip '+((r["状态"]==="用讫")?"st-done":"st-wait")+'">'+esc3(r["状态"]||"")+'</span>'
+      +'<span class="meta">超时 '+esc3(r["超时戳"]||"—")+'</span></div>';
+  }).join("") : '<div class="empty">票据流水空态（出票仅 write_confirm 人批口·空态如实）</div>';
+  var xtList=a.xt.length ? a.xt.map(function(r){
+    return '<div class="row"><span class="idtag">'+esc3(r["票据号"]||"")+'</span>'
+      +'<span class="stchip st-done">用讫</span><span class="txt dim">'+esc3(r["用讫凭据"]||"")+'</span>'
+      +'<span class="meta">'+esc3(r["时刻"]||"")+'</span></div>';
+  }).join("") : '<div class="empty">销票流水空态（用讫即销·空态如实）</div>';
+  return '<div class="sec"><div class="sec-t">待授权请示单（涉钥自动分流·零涉钥方可走准键）</div>'+qsList+'</div>'
+    +'<div class="sec"><div class="sec-t">三键处置 · 准=write_confirm 60秒窗人批口 · 驳=转卡点候裁 · 缓=挂起</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'
+    +'<button class="kbtn warn" id="k20-ok">准 · write_confirm 人批口</button>'
+    +'<button class="kbtn stop" id="k20-no">驳 · 转卡点候裁</button>'
+    +'<button class="kbtn" id="k20-hold">缓 · 挂起</button>'
+    +'<button class="kbtn" id="k20-book">授权簿全册 · 只读</button></div>'
+    +'<div class="hint">机器铺路人踩每一脚：准键只开法定页（iframe 内嵌+↗ 跳转备手）· 批准动作仅人类在 write_confirm 60秒窗点准 · '
+    +'授权簿加放行票据行凭批红闸留痕（批红闸id）· 本弹层零写口零凭据零代批路径 · 书房格写类请求零通道（K17 红线不变）。</div></div>'
+    +'<div class="sec"><div class="sec-t">票据流水（只读）</div>'+pjList+'</div>'
+    +'<div class="sec"><div class="sec-t">销票流水（只读）</div>'+xtList+'</div>';
+}
+function openAuthCard(){
+  K19.openOvl('授权栏 · 执行中授权通道','出票仅 write_confirm 人批口 · 机器永不代点 · 涉钥自动分流', authBody(),
+    {mode:'modal', jump:U_WC, after:function(){
+      var a=authRows();
+      var ok=document.getElementById('k20-ok');
+      if(ok) ok.onclick=function(){
+        var k=a.qs[0];
+        if(!k){ showCard('授权 · 空态','授权台候批 0 项——三键无裁决对象（空态自检·零写口）。'); return; }
+        if(isKeyRow(k)){
+          showCard('涉钥自动分流（治理方案稿第四节 A/B/C）',
+            '〔涉钥项·不出票〕\n请示号：'+(k["请示号"]||"")+'\n请求：'+(k["请求什么"]||"")+
+            '\n机器判定：命中钥形特征 → 本项不出授权票据。\n分流：A 类既有械目内用钥=械目批红已定范围；B 类新工单涉钥=批红栏亲批涉钥条款；C 类一次性主权操作=向导式操作页+分步票据（系统浏览器法定页）。\n本标注自动生成·机器零代判零代批。');
+          return;
+        }
+        K19.openPage('授权请示 '+esc3(k["请示号"]||"")+' · write_confirm 60秒窗人批口', U_WC);
+      };
+      var no=document.getElementById('k20-no');
+      if(no) no.onclick=function(){
+        var k=a.qs[0];
+        showCard('驳 · 转卡点候裁（预填稿·零写口）',
+          '〔驳回回流·预填稿〕\n请示号：'+((k&&k["请示号"])||"—")+'\n处置：转卡点候裁——回流执行厅卡点区，后序无依赖件照常。\n通道：本卡仅预填（复制即用），落册走执行厅卡点留痕，机器不代裁。');
+      };
+      var hd=document.getElementById('k20-hold');
+      if(hd) hd.onclick=function(){
+        var k=a.qs[0];
+        showCard('缓 · 挂起（预填稿·零写口）',
+          '〔挂起·预填稿〕\n请示号：'+((k&&k["请示号"])||"—")+'\n处置：挂起候批——后序无依赖件照常推进，本项留台待批。\n通道：本卡仅预填（复制即用），机器不代批。');
+      };
+      var bk=document.getElementById('k20-book');
+      if(bk) bk.onclick=function(){
+        var rows=a.all.map(function(r){
+          return '<div class="row"><span class="idtag">'+esc3(r["行式"]||"")+'</span>'
+            +'<span class="txt dim">'+esc3(r["请示号"]||r["票据号"]||"")+'</span>'
+            +'<span class="stchip '+((r["状态"]==="用讫")?"st-done":(r["状态"]==="候批"?"st-wait":"st-done"))+'">'+esc3(r["状态"]||"—")+'</span>'
+            +'<span class="meta">'+esc3(r["时刻"]||"")+'</span></div>';
+        }).join("")||'<div class="empty">授权簿空态</div>';
+        K19.openOvl('授权簿全册 · 只读','授权簿（真源39）· 只读投影 · 零写口',
+          '<div class="sec">'+rows+'</div>', {mode:'modal'});
+      };
+    }});
+}
+/* 顶栏挂授权栏按钮（纯加·不动既有行·与主权卡按钮并列） */
+var tb=document.getElementById('topbar');
+var ab=document.createElement('button'); ab.className='kbtn warn'; ab.textContent='授权栏 · 授权台';
+ab.title='执行中授权通道：请示单→票据→用讫销票 · 出票仅 write_confirm 人批口 · 机器永不代点 · 每键带跳转备手';
+ab.onclick=openAuthCard; tb.appendChild(ab);
+window.K20auth=openAuthCard;
 })();
 </script>
 </body>
