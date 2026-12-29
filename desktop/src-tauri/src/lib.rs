@@ -1,4 +1,4 @@
-// OrderShift 桌面壳库入口（v0.3.0）：装载 src/ui 静态界面 + LLM 连通命令 + 世界数据层（立法生效口）
+// OrderShift 桌面壳库入口（v0.4.0）：装载 src/ui 静态界面 + LLM 连通命令 + 世界数据层（立法生效口）+ 服务钥托管（world_key 独立 key 名·v0.4 加段）
 // 涉钥纪律：API Key 零明文零日志零上传——凭据管理器优先，DPAPI 加密文件回退；界面只显尾四位
 // 对话纪律：对话内容仅进内存不上台账（v0.2 口径家主已裁）
 use serde::{Deserialize, Serialize};
@@ -8,6 +8,8 @@ pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             save_api_key,
+            save_world_key,
+            delete_world_key,
             test_llm,
             llm_chat,
             list_models,
@@ -270,7 +272,7 @@ fn list_models(prov: String, base: String) -> Result<Vec<String>, String> {
 /* ---------- 世界数据层 v0.3（G-ref）：默认基本法落盘 · 立法生效口 ----------
    数据目录：ORDERSHIFT_DATA_DIR 环境变量优先，缺省 D:\OrderShift-data；世界件=world\ 子目录。
    首启动自建：无用户世界→默认三件（宪法/家规/世界）写入 world\ 为用户世界初稿。
-   立法红线（附录C3）：宪法公理层零编辑口——生效口只动 world.yaml 的 house_rules 段；
+   立法红线（立法范围红线）：宪法公理层零编辑口——生效口只动 world.yaml 的 house_rules 段；
    一切批红动作（准/驳/缓）留痕立法流水.jsonl（AX-5 动作留痕·HR-01）。 */
 
 const DEFAULT_CONSTITUTION: &str = include_str!("../../../default_world/default_constitution.yaml");
@@ -357,7 +359,7 @@ fn world_apply_rule(action: String, rule_id: String, text: String, note: String,
         let _ = _leg_log(&dir, &ts, &action, &rule_id, &text, &note, &format!("拒绝·{}", msg));
         return Err(msg);
     }
-    // 条款号形检：仅家规/条款级 HR-xx（宪法公理层零立法口·附录C3）
+    // 条款号形检：仅家规/条款级 HR-xx（宪法公理层零立法口·立法范围红线）
     let rid = rule_id.trim().to_uppercase();
     let ok_shape = rid.len() == 5 && rid.starts_with("HR-") && rid[3..].chars().all(|c| c.is_ascii_digit());
     if !ok_shape {
@@ -407,4 +409,67 @@ fn _leg_log(dir: &std::path::Path, ts: &str, action: &str, rule_id: &str, text: 
         .create(true).append(true)
         .open(dir.join("立法流水.jsonl")).map_err(|e| e.to_string())?;
     writeln!(f, "{}", rec).map_err(|e| e.to_string())
+}
+
+/* ---------- 服务钥托管 v0.4（G-ref 件5 · 只加段 · 承 K17 save_api_key 同款通道 · 独立 key 名）----------
+   world_key=per-户 服务钥（设置·服务册配置口）：keyring 凭据管理器优先（独立 user=world_key）· DPAPI 加密文件回退
+   （独立文件 key_world.dpapi·与 LLM Key 物理隔离）；只回尾四位·零明文零日志零上传。
+   纪律：真钥只在本机托管层，服务器侧只存哈希（公署侧 A 单网关在册）；吊销=本机清除+公署台吊销双口径。 */
+
+const WORLD_KEY_USER: &str = "world_key";
+
+#[cfg(windows)]
+fn dpapi_file_world() -> Result<std::path::PathBuf, String> {
+    let base = std::env::var("APPDATA").map_err(|_| "APPDATA 未设置".to_string())?;
+    let dir = std::path::Path::new(&base).join("OrderShift");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("key_world.dpapi"))
+}
+
+fn store_world_key(key: &str) -> Result<(), String> {
+    if let Ok(entry) = keyring::Entry::new(KEY_SERVICE, WORLD_KEY_USER) {
+        match entry.set_password(key) {
+            Ok(()) => return Ok(()),
+            Err(_e) => { /* 回退 DPAPI */ }
+        }
+    }
+    #[cfg(windows)]
+    {
+        let enc = dpapi_protect(key.as_bytes())?;
+        let path = dpapi_file_world()?;
+        std::fs::write(path, enc).map_err(|e| e.to_string())
+    }
+    #[cfg(not(windows))]
+    Err("当前平台仅支持凭据管理器托管 world_key".into())
+}
+
+fn delete_world_key_local() -> Result<bool, String> {
+    let mut removed = false;
+    if let Ok(entry) = keyring::Entry::new(KEY_SERVICE, WORLD_KEY_USER) {
+        if entry.delete_credential().is_ok() { removed = true; }
+    }
+    #[cfg(windows)]
+    {
+        if let Ok(path) = dpapi_file_world() {
+            if path.exists() {
+                std::fs::remove_file(path).map_err(|e| e.to_string())?;
+                removed = true;
+            }
+        }
+    }
+    Ok(removed)
+}
+
+#[tauri::command]
+fn save_world_key(key: String) -> Result<String, String> {
+    let k = key.trim().to_string();
+    if k.is_empty() { return Err("world_key 为空".into()); }
+    store_world_key(&k)?;
+    Ok(tail4(&k)) // 只回尾四位，零明文
+}
+
+#[tauri::command]
+fn delete_world_key() -> Result<String, String> {
+    let removed = delete_world_key_local()?;
+    Ok(if removed { "本机 world_key 已吊销（服务器侧吊销走公署台）".into() } else { "本机无 world_key（零动作）".into() })
 }

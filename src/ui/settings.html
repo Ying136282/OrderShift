@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>OrderShift · 设置</title>
 <style>
-/* ── 深浅双主题（G-ref 件2 · 色板根值改浅色 · 深色承原样全量搬入 data-theme 挂钩）── */
+/* ── 深浅双主题（G-ref-01 件2 · 色板根值改浅色 · 深色承原样全量搬入 data-theme 挂钩）── */
 :root{
   --bg:#f2f4f8; --panel:#ffffff; --panel2:#f5f7fa; --line:#d4dbe6;
   --tx:#1f2937; --tx2:#5b6b82; --tx3:#8a97ab;
@@ -74,9 +74,18 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 #footer .ver{color:var(--tx2);font-weight:700}
 #footer a{color:var(--blue);text-decoration:none;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:2px 10px}
 #footer a:hover{border-color:var(--blue)}
+/* 服务册（G-ref-05 件3 · 只加段） */
+.sv-badge{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--tx3);vertical-align:middle}
+.sv-badge.live{color:var(--green);border-color:rgba(30,165,108,.5)}
+.sv-badge.demo{color:var(--amber);border-color:rgba(201,138,42,.5)}
+.sv-slot{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:8px 10px;margin-bottom:8px;max-width:520px}
+.sv-slot .st{font-size:12px;font-weight:700;color:var(--cyan)}
+.sv-slot .sd{font-size:11px;color:var(--tx2);margin-top:2px;line-height:1.6}
+.sv-slot .sr{font-size:10px;color:var(--tx3);margin-top:2px;word-break:break-all}
+.sv-slot .empty{color:var(--tx3)}
 </style>
 <script>
-/* ── 深浅主题早挂（G-ref 件2 · 只加段 · 零写口）：ck19.theme 手动记忆 > 外观册 os_appearance.theme > 系统 prefers-color-scheme ── */
+/* ── 深浅主题早挂（G-ref-01 件2 · 只加段 · 零写口）：ck19.theme 手动记忆 > 外观册 os_appearance.theme > 系统 prefers-color-scheme ── */
 (function(){try{var t=localStorage.getItem('ck19.theme');if(t!=='dark'&&t!=='light'){var ap={};try{ap=JSON.parse(localStorage.getItem('os_appearance')||'{}');}catch(e){}t=(ap.theme==='dark'||ap.theme==='light')?ap.theme:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
 </head>
@@ -93,6 +102,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
     <div class="navitem" data-book="appearance"><span class="no">③</span>外观册</div>
     <div class="navitem" data-book="data"><span class="no">④</span>数据册</div>
     <div class="navitem" data-book="law"><span class="no">⑤</span>法度区</div>
+    <div class="navitem" data-book="service"><span class="no">⑥</span>服务册</div>
   </div>
   <div id="content">
 
@@ -210,16 +220,45 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
       <div class="law-lock">🔒 本区只读 · 零编辑口（硬约束不开 UI 口）</div>
     </div>
 
+    <!-- ── ⑥ 服务册（G-ref-05 件3 · 只加段 · 既有册零触碰 · 零写口）──
+         三槽位卡（市集取工具/礼部取技能/商部行情）+ world_key 配置口 · 通道=A 单网关 /api/service/* 四路由
+         · 钥托管承 K17 同款（桌面壳 keyring/DPAPI 只回尾四位 · 浏览器页不托管钥=演练态·假值+如实标注）
+         · 开通道=批红确认卡（家规级动作·HR-06）· 真址真钥永不出仓（开源侧 example.com+OS-DEMO 占位） -->
+    <div class="book" id="book-service">
+      <h2>服务册</h2>
+      <div class="desc">民户连公署的姿势：三槽位走公署服务网关 <b>/api/service/*</b>（只读·限流配额·调用落服务流水）。
+        通道基址（开源演练口径）：<span id="svBase">https://example.com</span> <span class="sv-badge" id="svMode">…</span></div>
+      <div class="sec">
+        <div class="sec-t">world_key 配置口（per-户 服务钥 · 可吊销 · 服务器只存哈希）</div>
+        <label>服务钥 world_key</label>
+        <div class="keyline">
+          <input type="password" id="wkKey" placeholder="粘贴 world_key（保存后托管存放，零明文零日志）" autocomplete="off">
+          <span class="keymask" id="wkMask">未设置</span>
+        </div>
+        <div class="hint">桌面壳：经 Windows 凭据管理器/DPAPI 托管，只回尾四位（承 K17 同款）。浏览器页不托管钥=演练态：演练假值 <b>OS-DEMO</b> 且不落盘不落日志。</div>
+        <div style="margin-top:8px">
+          <button class="btn primary" id="btnSaveWk">保存服务钥</button>
+          <button class="btn" id="btnClearWk">吊销本机钥</button>
+          <span class="status" id="wkStatus"></span>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-t">三槽位卡（空槽渐进装配 · 开通道=批红确认卡）</div>
+        <div id="svSlots"></div>
+      </div>
+      <div class="law-lock" id="svModeNote">…</div>
+    </div>
+
   </div>
 </div>
 <div id="footer">
-  <span class="ver" id="verText">OrderShift v0.3.1</span>
+  <span class="ver" id="verText">OrderShift v0.4.0</span>
   <a id="checkUpdate" target="_blank" rel="noopener" href="https://github.com/Ying136282/OrderShift/releases/latest">检查更新</a>
   <span>软件免费开源 · 建账服务收费</span>
 </div>
 <script src="settings.js"></script>
 <script id="theme-j1">
-/* ── 外观册主题实装（G-ref 件2 · 只加段 · settings.js 逻辑件零触碰 · 零写口零 fetch）──
+/* ── 外观册主题实装（G-ref-01 件2 · 只加段 · settings.js 逻辑件零触碰 · 零写口零 fetch）──
    radio 点选即切即存（ck19.theme · 与驾驶舱同键双端同步）；他页改动经 storage 事件即效回显。 */
 (function(){
 "use strict";

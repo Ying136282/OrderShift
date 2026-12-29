@@ -1,4 +1,4 @@
-<!-- origin: winner234/公署驾驶舱_四格样稿_v1.3.html · washed per OS-2026-12-23-01 §8 wash notes (v0.3.1: triangular three-seat layout v1.0 aligned on top of v0.3.0 legislative desk: GD-05 layout/style/script segments added, pane DOM realigned to justice-top/enforce-bottom-left/legislate-bottom-right): comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; no history -->
+<!-- origin: winner234/公署驾驶舱_四格样稿_v1.3.html · washed per OS-2026-12-23-01 §8 wash notes (v0.3.1: triangular three-seat layout v1.0 aligned on top of v0.3.0 legislative desk: GD-05 layout/style/script segments added, pane DOM realigned to justice-top/enforce-bottom-left/legislate-bottom-right; v0.4.0: assembly-profile engine + dept band (gd29b-assembly/deptband/css) + settings service book + default_world departments, per OS-2026-12-29-01 four-book freeze): comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; no history -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -7,7 +7,7 @@
 <title>治理驾驶舱 · 三权分立 v1.0（司法上·执法下左·立法下右）</title>
 <!-- 纯只读投影：唯一数据源=cockpit_data.js（window.COCKPIT_DATA），零 fetch 零写口 -->
 <style>
-/* ── 深浅双主题（G-ref 件2 · 色板根值改浅色 · 深色承原样全量搬入 data-theme 挂钩）── */
+/* ── 深浅双主题（G-ref-01 件2 · 色板根值改浅色 · 深色承原样全量搬入 data-theme 挂钩）── */
 :root{
   --bg:#f2f4f8; --panel:#ffffff; --panel2:#f5f7fa; --line:#d4dbe6;
   --tx:#1f2937; --tx2:#5b6b82; --tx3:#8a97ab;
@@ -80,7 +80,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 .hint{font-size:10px;color:var(--tx3);margin-top:6px}
 </style>
 <style>
-/* ── K17 对话层 v1.1（只加段 · G-ref · 既有投影样式段逐字不动）── */
+/* ── K17 对话层 v1.1（只加段 · G-ref-14 · 既有投影样式段逐字不动）── */
 .chat{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
 .chat .msg{max-width:96%;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
 .chat .msg.me{border-color:rgba(79,142,247,.45);align-self:flex-end;background:rgba(79,142,247,.08)}
@@ -95,7 +95,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 @keyframes k17blink{50%{opacity:0}}
 </style>
 <style id="k19-css">
-/* ── K19 v1.2 层（G-ref · 只加段 · v1.1 底本逐字不动）── */
+/* ── K19 v1.2 层（G-ref-01 · 只加段 · v1.1 底本逐字不动）── */
 #ovl{position:fixed;inset:0;z-index:60;display:none}
 #ovl.show{display:block}
 #ovl .kshade{position:absolute;inset:0;background:#000a}
@@ -129,14 +129,14 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 @media(max-width:900px){#ovl.dock .kbox,#ovl.dockleft .kbox{width:46vw;min-width:210px;top:38px}}
 </style>
 <style id="gd29-css">
-/* ── 文字清爽化（G-ref 件3 · 只加段 · 「?」悬浮说明 · 既有样式段逐字不动）── */
+/* ── 文字清爽化（G-ref-01 件3 · 只加段 · 「?」悬浮说明 · 既有样式段逐字不动）── */
 .q{display:inline-block;font-size:10px;color:var(--tx3);border:1px dotted var(--tx3);border-radius:9px;width:14px;height:14px;line-height:12px;text-align:center;cursor:help;vertical-align:middle;position:relative}
 .q .tip{display:none;position:absolute;left:0;top:18px;z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;color:var(--tx2);white-space:pre-wrap;word-break:break-all;width:max-content;max-width:340px;box-shadow:0 4px 14px #0006;text-align:left;line-height:1.6}
 .q:hover .tip{display:block}
 .gd05-hint{display:inline-block;font-size:10px;color:var(--tx3);border:1px dotted var(--tx3);border-radius:9px;width:14px;height:14px;line-height:12px;text-align:center;cursor:help;margin-top:4px}
 </style>
 <style id="gd05-css">
-/* ── GD-05 三格布局层（G-ref · 只加段 · 既有样式段逐字不动 · 后载覆盖）──
+/* ── GD-05 三格布局层（G-ref-05 · 只加段 · 既有样式段逐字不动 · 后载覆盖）──
    上格司法全宽（主权聊天窗|批红台|监察台账看板 横向三分区）· 下左执法 · 下右立法 · 空间即政治：上=人权 下=妖权 */
 #grid{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
 #pane-shufang{grid-column:1 / -1}
@@ -146,8 +146,25 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 .sifa-col::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 @media(max-width:1100px){.sifa-b{flex-direction:column}}
 </style>
+<style id="gd29b-css">
+/* ── 装配档部门导航带样式（G-ref-05 件1+件2 · 只加段 · 既有样式段逐字不动 · 全承主题变量）── */
+.asm-band{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.asm-label{font-size:10px;color:var(--tx3);border:1px dashed var(--line);border-radius:10px;padding:1px 8px;white-space:nowrap}
+.asm-card{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11px}
+.asm-card .asm-name{color:var(--tx);font-weight:700;white-space:nowrap}
+.asm-card .asm-desc{font-style:normal;color:var(--tx3);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.asm-light{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.asm-light.asm-on{background:var(--green);box-shadow:0 0 4px var(--green)}
+.asm-light.asm-wait{background:var(--amber)}
+.asm-light.asm-halt{background:var(--red)}
+.asm-light.asm-slot{background:transparent;border:1px dashed var(--tx3)}
+.asm-entry{font-size:10px;padding:1px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--tx2);cursor:pointer;white-space:nowrap;font-family:inherit}
+.asm-entry:hover{color:var(--blue);border-color:var(--blue)}
+.asm-entry.asm-deep{color:var(--cyan);border-color:rgba(83,194,214,.5)}
+.asm-band-gap{flex:0 0 6px}
+</style>
 <script>
-/* ── 深浅主题早挂（G-ref 件2 · 只加段 · 零写口）：首开跟随系统 prefers-color-scheme，手动记忆（ck19.theme）优先 ── */
+/* ── 深浅主题早挂（G-ref-01 件2 · 只加段 · 零写口）：首开跟随系统 prefers-color-scheme，手动记忆（ck19.theme）优先 ── */
 (function(){try{var t=localStorage.getItem('ck19.theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
 </head>
@@ -161,7 +178,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 </div>
 
 <div id="grid">
-  <!-- 上格 司法（主权+监察+台账 · 归人 · 全宽 · G-ref 三格重构：书房格归并 · 组件逐字平移零改写 · 全站唯一批红口=本格批红台） -->
+  <!-- 上格 司法（主权+监察+台账 · 归人 · 全宽 · G-ref-05 三格重构：书房格归并 · 组件逐字平移零改写 · 全站唯一批红口=本格批红台） -->
   <div class="pane" id="pane-shufang">
     <div class="pane-h"><span class="ico">⚖️</span><span class="name">司法格</span><span class="role">司法权 · 主权+监察+台账 · 归人</span><span class="chips" id="sf-chips"></span><span class="chips" id="jc-chips"></span></div>
     <div class="pane-b sifa-b">
@@ -218,7 +235,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
   </div>
 </div>
 
-<!-- K19 v1.2 件1 统一弹层（十六格 #ovl 同款三态移植 · 零写口只读 · G-ref） -->
+<!-- K19 v1.2 件1 统一弹层（十六格 #ovl 同款三态移植 · 零写口只读 · G-ref-01） -->
 <div id="ovl"><div class="kshade"></div><div class="kbox" id="kobox"></div></div>
 
 <script src="cockpit_data.js"></script>
@@ -401,7 +418,7 @@ $("md-copy").onclick = () => { const t=$("md-text"); t.removeAttribute("readonly
 })();
 </script>
 <script>
-/* ---------- K17 对话层 v1.1（G-ref · 只加段 · 既有投影段逐字不动）----------
+/* ---------- K17 对话层 v1.1（G-ref-14 · 只加段 · 既有投影段逐字不动）----------
    纪律红线：零写口——本段不发任何写口字段、不触批红点准口（同名字面零出现）；批红仍走批复台预填稿（v1.0 既有段零改动）。
    议事厅窗=POST /ask_stream（SSE·M-ref 三型 delta/done/error·档位2 强模型 proxy 侧查表路由）；
    书房窗=POST /ask 只读问答 JSON（room=r14·检索留痕读口检索流水·命中为空如实回空）。
@@ -567,7 +584,7 @@ $("md-copy").onclick = () => { const t=$("md-text"); t.removeAttribute("readonly
 })();
 </script>
 <script id="k19-j1">
-/* ── K19 v1.2 件1 统一弹层系统（十六格 #ovl 同款移植 · 只加段 · G-ref）──
+/* ── K19 v1.2 件1 统一弹层系统（十六格 #ovl 同款移植 · 只加段 · G-ref-01）──
    三态 dockleft/modal/dock · 拖角缩放（resize:both）· 尺寸记忆（ResizeObserver→localStorage ck19.ui）
    shade 关闭（modal 态）· 「↗ 跳转打开」备手常在。弹层只读零写口：本段零 fetch 零写口字段。 */
 (function(){
@@ -751,7 +768,7 @@ function cardSf(){
   return {t:'书房 · 格态卡', c:'主权 · 家主', b:body};
 }
 var CARDS={ 'pane-yiting':cardYt, 'pane-zhixing':cardZx, 'pane-jiancha':cardJc, 'pane-shufang':cardSf };
-window.K19cards={yt:cardYt, zx:cardZx, jc:cardJc, sf:cardSf}; /* G-ref 只加行：格态卡出口导出（监察卡归并挂司法格 jc-chips · 卡函数零改写） */
+window.K19cards={yt:cardYt, zx:cardZx, jc:cardJc, sf:cardSf}; /* G-ref-05 只加行：格态卡出口导出（监察卡归并挂司法格 jc-chips · 卡函数零改写） */
 Object.keys(CARDS).forEach(function(pid){
   var chips=document.querySelector('#'+pid+' .chips'); if(!chips) return;
   var c=document.createElement('span'); c.className='kbtn'; c.textContent='格态卡'; c.title='点格弹全量（只读零写口）';
@@ -795,7 +812,7 @@ function sealBody(){
   var tkRows=(t.rows||[]).length ? (t.rows||[]).slice(-8).reverse().map(function(r){
     return '<div class="row"><span class="meta">'+esc2(r["时刻"]||r["day"]||"")+'</span><span class="txt dim">'+esc2(r["动作"]||r["事由"]||r["t"]||"")+'</span></div>';
   }).join("") : '<div class="empty">票据道候接真源（/api/ledger 投影候通空态如实）</div>';
-  return '<div class="sec"><div class="sec-t">四键真闸（G-ref 绑定 · 十六格同款指向）</div>'
+  return '<div class="sec"><div class="sec-t">四键真闸（G-ref-11 绑定 · 十六格同款指向）</div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'
     + '<button class="kbtn warn" id="ksb-qc">批红三键 · qiancheng.html</button>'
     + '<button class="kbtn warn" id="ksb-am">总统令 · registry #amend</button>'
@@ -899,7 +916,7 @@ window.K19pop=popChat;
 (function(){
 "use strict";
 var grid=document.getElementById('grid');
-var DEF=['pane-shufang','pane-zhixing','pane-yiting']; /* G-ref 必要适配：三格默认序（司法|执法|立法）· 布局配置非组件逻辑 */
+var DEF=['pane-shufang','pane-zhixing','pane-yiting']; /* G-ref-05 必要适配：三格默认序（司法|执法|立法）· 布局配置非组件逻辑 */
 function applyOrder(ids){ ids.forEach(function(id){ var p=document.getElementById(id); if(p) grid.appendChild(p); }); }
 var saved=null; try{ saved=JSON.parse(localStorage.getItem('ck19.grid')||'null'); }catch(_){}
 if(Array.isArray(saved) && saved.length===DEF.length && saved.every(function(id){ return DEF.indexOf(id)>=0; })) applyOrder(saved);
@@ -923,7 +940,7 @@ document.querySelectorAll('.pane').forEach(function(p){
 /* 一键复位（顶栏纯加） */
 var tb=document.getElementById('topbar');
 var rb=document.createElement('button'); rb.className='kbtn'; rb.textContent='布局复位';
-rb.title='清记忆 · 三格默认布局（司法 | 执法 | 立法）'; /* G-ref 必要适配 */
+rb.title='清记忆 · 三格默认布局（司法 | 执法 | 立法）'; /* G-ref-05 必要适配 */
 rb.onclick=function(){ localStorage.removeItem('ck19.grid'); applyOrder(DEF); };
 tb.appendChild(rb);
 })();
@@ -963,7 +980,7 @@ window.addEventListener('click', function once(){
 })();
 </script>
 <script id="k20-j1">
-/* ── K20 v1.3 件3 授权台+授权栏（只加段 · G-ref · 零写口 · 出票仅 write_confirm 人批口 · 机器永不代点）──
+/* ── K20 v1.3 件3 授权台+授权栏（只加段 · G-ref-03 · 零写口 · 出票仅 write_confirm 人批口 · 机器永不代点）──
    书房格授权台入口（只读·候批请示单+涉钥分流标注+展开授权栏）；
    授权栏与批红栏并列三键：准=经既有 write_confirm 60秒窗法定页人批（iframe 内嵌+↗ 跳转备手）；
    驳=转卡点候裁回流（预填指令卡零写口）；缓=挂起（预填指令卡零写口·后序无依赖件照常）；
@@ -1114,7 +1131,7 @@ sec.innerHTML = '<div class="sec-t">立法台（家规/条款级 · 四步：递
   +       '<option value="new">新增条款</option><option value="edit">修订条款</option></select>'
   +     '<input id="leg-rid" placeholder="条款号（修订填 HR-xx·新增留空自动续号）" maxlength="16" style="flex:1;min-width:0;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px">'
   +   '</div>'
-  +   '<textarea id="leg-text" placeholder="条文（家规级/条款级——宪法公理层不开放立法口·附录C3）" maxlength="200" style="width:100%;height:56px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;resize:vertical"></textarea>'
+  +   '<textarea id="leg-text" placeholder="条文（家规级/条款级——宪法公理层不开放立法口·立法范围红线）" maxlength="200" style="width:100%;height:56px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;resize:vertical"></textarea>'
   +   '<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><button class="kbtn pri" id="leg-file">起草递案</button>'
   +   '<span class="hint" style="margin:0 0 0 auto">' + (hasIPC ? "桌面壳在位 · 生效落盘通道接真" : "浏览器页 · 批红走指令卡预填稿（零写口）") + '</span></div>'
   + '</div>'
@@ -1278,12 +1295,12 @@ document.getElementById("pane-shufang").addEventListener("click", function(ev){
 render();
 /* 顶栏版本标（纯加） */
 var vtag = document.createElement("span"); vtag.className = "tag"; vtag.textContent = "立法台 v0.3";
-vtag.title = "G-ref 立法四步：递案→审议(反面说理)→批红(准/驳/缓)→生效落盘 world\\；宪法公理层只读零编辑口";
+vtag.title = "G-ref-04 立法四步：递案→审议(反面说理)→批红(准/驳/缓)→生效落盘 world\\；宪法公理层只读零编辑口";
 document.getElementById("topbar").appendChild(vtag);
 })();
 </script>
 <script id="gd05-grid">
-/* ── GD-05 三格重构件（G-ref · 只加段 · 既有段逐字不动）──
+/* ── GD-05 三格重构件（G-ref-05 · 只加段 · 既有段逐字不动）──
    职责：①主权聊天窗（K17 动态生成的 sf-chat sec）归位司法格上左列（sec 整体 DOM 搬运·事件监听随迁·通道零改动）
    ②暗语/语气触发预填提示文案扩充（附录B「平移·扩充暗语预填提示文案」·文案层落地·零写口·声纹口预留）
    ③监察室格态卡挂点归并（司法格 jc-chips · 经 K19cards 只加行出口 · 卡内容零改写）
@@ -1297,7 +1314,7 @@ if (chat && colChat){
   if (sec && !colChat.contains(sec)) colChat.appendChild(sec);
   /* ② 暗语/语气触发预填提示文案（附录B 改动性质：平移·扩充暗语预填提示文案） */
   if (sec && !sec.querySelector('.gd05-hint')){
-    var h = document.createElement('div'); h.className = 'hint gd05-hint'; /* G-ref 件3 必要适配（文案层）：说明收「?」悬浮，全文转 title */
+    var h = document.createElement('div'); h.className = 'hint gd05-hint'; /* G-ref-01 件3 必要适配（文案层）：说明收「?」悬浮，全文转 title */
     h.textContent = '?';
     h.title = '暗语/语气触发：输入含「批红 / 递案 / 授权 / 立法」等暗语或带指令语气，本窗即给出对应预填指令卡（复制即用 · 零写口 · 声纹口预留）';
     sec.appendChild(h);
@@ -1327,7 +1344,7 @@ if (jcChips && window.K19cards && window.K19cards.jc && window.K19){
 })();
 </script>
 <script id="theme-j1">
-/* ── 深浅主题切换（G-ref 件2 · 只加段 · 零写口零 fetch · 纯 localStorage+DOM · 既有段零触碰）── */
+/* ── 深浅主题切换（G-ref-01 件2 · 只加段 · 零写口零 fetch · 纯 localStorage+DOM · 既有段零触碰）── */
 (function(){
 "use strict";
 var KEY='ck19.theme';
@@ -1346,6 +1363,118 @@ if(btn){
 }
 /* 双端同步：他页（设置·外观册）改主题即效 */
 window.addEventListener('storage',function(ev){ if(ev.key===KEY&&(ev.newValue==='dark'||ev.newValue==='light')) apply(ev.newValue); });
+})();
+</script>
+<script id="gd29b-assembly">
+/* ── 装配档机制（G-ref-05 件1 · 只加段 · 既有段逐字不动 · 零 fetch 零写口）──
+   一套皮引擎两装配档：gongshu（公署档 · 五部全量预装 · 真服务深卡面）/ minhu（民户档 · 精简四房起家 · 服务册空槽渐进装配 · 开源默认档）。
+   装配数据驱动 · 切档不改代码：本段只定义「装配档读取口 + 槽位渲染引擎」，档位由装配数据 profile 字段驱动——
+   公署侧投影经 build_cockpit_data.py 注入 window.COCKPIT_ASSEMBLY（gongshu 档）；
+   无注入时（开源侧/民户侧）落内嵌默认 minhu 档。公理五条与三权骨架逐字零触碰。 */
+window.OS_ASSEMBLY = (function(){
+"use strict";
+/* 内嵌默认装配档：minhu（民户脸 · 开源默认档）——家规立到哪亮哪部门（default_world 四房起家）· 服务册空槽渐进 */
+var MINHU = {
+  profile: "minhu",
+  label: "民户档 · 精简四房起家",
+  note: "开源默认装配档 · 部门=岗位聚合（承四房骨架渐进扩）· 服务册空槽渐进装配（开通持家主批红）",
+  departments: [
+    {key:"yishi",    name:"议事房", desc:"立规 · 拟案议事", status:"在役", entry:{kind:"anchor", target:"pane-yiting"}},
+    {key:"siku",     name:"司库房", desc:"执规 · 出账记账", status:"在役", entry:{kind:"anchor", target:"pane-zhixing"}},
+    {key:"taizhang", name:"台账房", desc:"司规 · 记（耳目）", status:"在役", entry:{kind:"anchor", target:"pane-shufang"}},
+    {key:"jiancha",  name:"监察房", desc:"司规 · 查（耳目）", status:"在役", entry:{kind:"anchor", target:"pane-shufang"}}
+  ],
+  service_slots: [
+    {key:"shichang", name:"市集 · 取工具", desc:"下载装本地 tools 域", status:"空槽", note:"候装配 · 装前家规批红"},
+    {key:"libu",     name:"礼部 · 取技能", desc:"规程只读拉取",     status:"空槽", note:"候装配"},
+    {key:"shangbu",  name:"商部 · 取行情", desc:"只读订阅 · 脱敏口径", status:"空槽", note:"候装配"}
+  ]
+};
+/* 装配档读取口：公署投影注入 > 投影面板字段 > 内嵌默认 minhu */
+function pick(){
+  var inj = window.COCKPIT_ASSEMBLY || null;
+  if (inj && inj.profile) return inj;
+  var D = window.COCKPIT_DATA || {};
+  if (D.assembly && D.assembly.profile) return D.assembly;
+  return MINHU;
+}
+/* 槽位渲染引擎（一套皮 · 数据驱动 · 零代码分叉）：
+   卡面=槽位卡三件套（部门名/状态灯/入口按钮）· 状态灯按 status 语义点亮 · 入口按钮按 entry.kind 分流（零写口只读） */
+function statusLight(st){
+  var s = String(st||"");
+  if (s.indexOf("空槽")>=0)  return '<span class="asm-light asm-slot" title="空槽 · 候装配"></span>';
+  if (s.indexOf("候")>=0)    return '<span class="asm-light asm-wait" title="候批开通"></span>';
+  if (s.indexOf("停")>=0||s.indexOf("冻结")>=0) return '<span class="asm-light asm-halt" title="停役"></span>';
+  return '<span class="asm-light asm-on" title="在役"></span>';
+}
+function renderSlotCard(dep){
+  var e = dep.entry || null;
+  var btn = '';
+  if (e && e.kind === "panel")  btn = '<button class="asm-entry asm-deep" data-asm-panel="'+esc(e.src)+'" data-asm-title="'+esc(e.title||dep.name)+'" title="真服务深卡面（只读零写口）">深卡面</button>';
+  if (e && e.kind === "anchor") btn = '<button class="asm-entry" data-asm-anchor="'+esc(e.target)+'" title="入口（只读）">入口</button>';
+  return '<span class="asm-card" data-asm-key="'+esc(dep.key||"")+'">'
+    + statusLight(dep.status)
+    + '<b class="asm-name">'+esc(dep.name)+'</b>'
+    + (dep.desc ? '<i class="asm-desc">'+esc(dep.desc)+'</i>' : '')
+    + btn
+    + '</span>';
+}
+function mount(){
+  var a = pick();
+  var root = document.getElementById("asm-root");
+  if (!root) return a;
+  var html = '<span class="asm-label">'+esc(a.label||"")+'</span><span class="asm-band">';
+  (a.departments||[]).forEach(function(d){ html += renderSlotCard(d); });
+  html += '</span>';
+  root.innerHTML = html;
+  /* 入口按钮分流（零 fetch 零写口）：anchor=滚到对应格 · panel=弹只读卡（真服务台账直读投影） */
+  root.querySelectorAll("[data-asm-anchor]").forEach(function(b){
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      var t = document.getElementById(b.getAttribute("data-asm-anchor"));
+      if (t) t.scrollIntoView({behavior:"smooth", block:"start"});
+    };
+  });
+  root.querySelectorAll("[data-asm-panel]").forEach(function(b){
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      var D = window.COCKPIT_DATA || {};
+      var src = b.getAttribute("data-asm-panel"), title = b.getAttribute("data-asm-title");
+      var rows = D[src] || null, body = "（本面板无投影数据 · 空态零编造）";
+      if (rows){
+        try {
+          var arr = Array.isArray(rows) ? rows : (rows.rows || Object.keys(rows).map(function(k){ return {k:k, v:rows[k]}; }));
+          body = arr.slice(0,8).map(function(r,i){
+            if (r.k !== undefined) return (i+1)+". "+r.k+"：JSON 只读摘要（零写口）";
+            return (i+1)+". "+Object.keys(r).map(function(k){ return k+"="+(typeof r[k]==="string"?r[k].slice(0,18):JSON.stringify(r[k])); }).slice(0,4).join(" · ");
+          }).join("\n") + (arr.length>8 ? "\n…（共 "+arr.length+" 行 · 只读截显）" : "");
+        } catch(e){}
+      }
+      showCard(title+" · 深卡面（只读零写口）", body);
+    };
+  });
+  return a;
+}
+return { pick: pick, mount: mount, DEFAULT: MINHU };
+})();
+window.OS_ASSEMBLY.mount();
+</script>
+<script id="gd29b-deptband">
+/* ── 部门导航带挂载（G-ref-05 件2 · 只加段 · 既有段逐字不动 · 零 fetch 零写口）──
+   执法格加部门导航带（#asm-root 动态创建插入 pane-b 顶部·承 gd05 DOM 搬运先例·司法格/立法格零改动·16格零复活）。
+   渲染走件1 装配档引擎（window.OS_ASSEMBLY · 数据驱动）：公署档=五部卡面（户部钱账/工部器械/吏部在册/商部市集/礼部条例·真服务深卡面）；
+   民户档=家规立到哪亮哪部门（四房卡面·入口滚到对应格）。 */
+(function(){
+"use strict";
+var pane = document.getElementById("pane-zhixing");
+if (!pane) return;
+var body = pane.querySelector(".pane-b");
+if (!body || document.getElementById("asm-root")) return;
+var band = document.createElement("div");
+band.id = "asm-root";
+band.title = "部门导航带（装配档数据驱动 · 槽位卡三件套：部门名/状态灯/入口按钮 · 只读零写口）";
+body.insertBefore(band, body.firstChild);
+window.OS_ASSEMBLY.mount(); /* 挂载后重渲染 · 公署档投影注入时即显五部卡面 */
 })();
 </script>
 </body>

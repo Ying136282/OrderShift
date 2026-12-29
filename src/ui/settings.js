@@ -1,4 +1,4 @@
-// OrderShift 设置面板逻辑（v0.2.0）
+// OrderShift 设置面板逻辑（v0.4.0 · 服务册第六册+服务钥托管口随 v0.4 落）
 // 纪律：API Key 零明文零日志——前端不落 localStorage，走 Tauri 桥（凭据管理器/DPAPI）
 (function(){
 'use strict';
@@ -98,7 +98,7 @@ $('btnTestLlm').addEventListener('click', function(){
     .catch(function(e){ setStatus(st,'err','✗ ' + e); });
 });
 
-/* 拉取模型列表（家主口谕追加·GD-2026-12-28-01 记档）：填 Key 后可拉取，双击下拉选模型 */
+/* 拉取模型列表（家主口谕追加·G-ref-01 记档）：填 Key 后可拉取，双击下拉选模型 */
 $('btnFetchModels').addEventListener('click', function(){
   var st = $('fmStatus');
   if (!hasTauri()) { setStatus(st,'err','✗ 需在应用内拉取'); return; }
@@ -162,4 +162,116 @@ $('btnSaveData').addEventListener('click', function(){
   setStatus($('daStatus'),'ok','✓ 已保存（目录改动重启生效）');
   setTimeout(function(){ setStatus($('daStatus'),'',''); }, 2000);
 });
+
+/* ── ⑥ 服务册（G-ref-05 件3 · 只加段 · 既有逻辑段零触碰 · 涉钥零明文零日志）──
+   world_key 托管承 K17 同款：桌面壳走 Tauri 桥 save_world_key（独立 key 名·keyring/DPAPI·只回尾四位）；
+   浏览器页不托管钥=演练态（假值 OS-DEMO·零落盘零日志·界面如实标注）。通道=A 单网关 /api/service/* 四路由（开源侧 example.com+OS-DEMO 占位）。
+   三槽位卡数据驱动 · 开通道=批红确认卡（家规级动作·HR-06 部门开通持家主批红）。 */
+(function(){
+'use strict';
+var SV_BASE_DEMO = 'https://example.com';   /* 开源演练口径占位 · 真址只落公署侧 · 永不进仓 */
+var SV_SLOTS = [
+  { key:'shichang', name:'市集 · 取工具', route:'/api/service/shichang/tools', desc:'工具件下载装本地 tools 域 · md5/SHA256 校验方准入 · 装前家规批红' },
+  { key:'libu',     name:'礼部 · 取技能', route:'/api/service/libu/skills',    desc:'规程只读拉取 · 入民户本地技能册' },
+  { key:'shangbu',  name:'商部 · 取行情', route:'/api/service/shangbu/market', desc:'只读订阅 · 真值经公署脱敏口径网关侧出' }
+];
+var $id = function(id){ return document.getElementById(id); };
+var hasTauri = !!(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke);
+var LSKEY = 'os_service';
+
+function svcCfg(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||'{}'); }catch(e){ return {}; } }
+function saveSvc(c){ localStorage.setItem(LSKEY, JSON.stringify(c)); }
+
+/* 演练态标注（如实）：桌面壳=在役态（钥托管可用）· 浏览器页=演练态 */
+var badge = $id('svMode'), note = $id('svModeNote');
+if (badge){
+  badge.textContent = hasTauri ? '在役态 · 桌面壳（钥托管可用）' : '演练态 · 浏览器页（不托管钥 · 假值演练）';
+  badge.className = 'sv-badge ' + (hasTauri ? 'live' : 'demo');
+}
+if (note){
+  note.textContent = hasTauri
+    ? '在役态：world_key 经 Windows 凭据管理器/DPAPI 托管（零明文零日志）；开通道=家规级动作（HR-06 · 持家主批红）；调用一律落服务流水。'
+    : '演练态：本页为浏览器页，不托管任何真钥——world_key 配置口仅演练假值 OS-DEMO（不落盘不落日志），通道请求发往 example.com 占位（真址只落公署侧）。批红确认卡流程与在役态同形演练。';
+}
+var baseEl = $id('svBase'); if (baseEl) baseEl.textContent = SV_BASE_DEMO;
+
+/* 三槽位卡渲染（数据驱动 · 空槽渐进装配） */
+function renderSlots(){
+  var box = $id('svSlots'); if (!box) return;
+  var cfg = svcCfg(); cfg.slots = cfg.slots || {};
+  var wk = cfg.wkTail || (hasTauri ? '' : 'OS-DEMO');
+  box.innerHTML = SV_SLOTS.map(function(s){
+    var on = !!cfg.slots[s.key];
+    return '<div class="sv-slot" data-slot="'+s.key+'">'
+      + '<div class="st">'+s.name+' · '+(on?'<span style="color:var(--green)">已开通</span>':'<span class="empty">空槽 · 候批红开通</span>')+'</div>'
+      + '<div class="sd">'+s.desc+'</div>'
+      + '<div class="sr">通道：'+SV_BASE_DEMO+s.route+' · 钥：'+(wk?('尾四位 '+(hasTauri?(cfg.wkTail||'—'):'OS-DEMO 演练')):'未配置')+'</div>'
+      + '<div style="margin-top:6px"><button class="btn '+(on?'':'primary')+' sv-toggle" data-key="'+s.key+'">'+(on?'关闭通道':'开通道（批红确认卡）')+'</button></div>'
+      + '</div>';
+  }).join('');
+  box.querySelectorAll('.sv-toggle').forEach(function(b){
+    b.addEventListener('click', function(){ toggleSlot(b.getAttribute('data-key')); });
+  });
+}
+
+/* 批红确认卡（家规级动作 · 承批红指令卡先例 · 零写口 · 状态只落本机 localStorage） */
+function toggleSlot(key){
+  var cfg = svcCfg(); cfg.slots = cfg.slots || {};
+  var s = SV_SLOTS.find(function(x){ return x.key===key; }); if (!s) return;
+  if (cfg.slots[key]){ delete cfg.slots[key]; saveSvc(cfg); renderSlots(); return; }
+  var msg = '〔开通通道 · 批红确认卡〕\n'
+    + '槽位：' + s.name + '\n'
+    + '通道：' + (hasTauri ? '公署服务网关' : '演练占位 example.com') + s.route + '\n'
+    + '性质：家规级动作——部门开通持家主批红（HR-06）· 动作留痕（服务流水只加行）\n'
+    + '只读纪律：三槽全只读 · 限流配额 · 涉钥零明文零日志\n'
+    + (hasTauri ? '' : '\n⚠ 演练态：浏览器页不托管钥，本开通为演练态记录（假值 · 如实标注）。\n')
+    + '\n确认开通？（本卡仅本机演练/记录 · 批红语义=家主亲为）';
+  if (window.confirm(msg)){
+    cfg.slots[key] = { on: true, ts: new Date().toISOString().slice(0,16).replace('T',' ') };
+    saveSvc(cfg); renderSlots();
+  }
+}
+
+/* world_key 配置口（桌面壳走 Tauri 桥独立命令 save_world_key · 浏览器页=演练假值不落盘） */
+var btnSaveWk = $id('btnSaveWk'), btnClearWk = $id('btnClearWk');
+if (btnSaveWk) btnSaveWk.addEventListener('click', function(){
+  var st = $id('wkStatus'); var val = $id('wkKey').value.trim();
+  if (!val){ setStatus(st,'err','✗ 请填 world_key'); return; }
+  if (!hasTauri){
+    /* 演练态：假值 OS-DEMO · 不落盘不落日志（localStorage 只记演练标记，不记钥值） */
+    var c1 = svcCfg(); c1.wkTail = 'OS-DEMO'; c1.wkDemo = true; saveSvc(c1);
+    $id('wkKey').value = '';
+    $id('wkMask').textContent = '演练态（假值 OS-DEMO · 未托管）';
+    setStatus(st,'wait','△ 演练态保存（假值零落盘 · 真钥需桌面壳）'); renderSlots(); return;
+  }
+  setStatus(st,'wait','⟳ 托管中…');
+  window.__TAURI__.core.invoke('save_world_key', { key: val })
+    .then(function(tail){
+      var c2 = svcCfg(); c2.wkTail = String(tail); c2.wkDemo = false; saveSvc(c2);
+      $id('wkKey').value = '';
+      $id('wkMask').textContent = '已设置（尾四位 ' + c2.wkTail + '）';
+      setStatus(st,'ok','✓ 已托管（keyring/DPAPI · 零明文）'); renderSlots();
+    })
+    .catch(function(e){ setStatus(st,'err','✗ 服务钥托管失败：' + e); });
+});
+if (btnClearWk) btnClearWk.addEventListener('click', function(){
+  var st = $id('wkStatus');
+  if (hasTauri){
+    setStatus(st,'wait','⟳ 吊销中…');
+    window.__TAURI__.core.invoke('delete_world_key')
+      .catch(function(e){ setStatus(st,'err','✗ ' + e); });
+  }
+  var c3 = svcCfg(); delete c3.wkTail; delete c3.wkDemo; saveSvc(c3);
+  $id('wkMask').textContent = '未设置';
+  setStatus(st,'ok','✓ 已吊销本机钥（服务器侧吊销走公署台）'); renderSlots();
+});
+
+function loadSvc(){
+  var cfg = svcCfg();
+  var mask = $id('wkMask');
+  if (mask) mask.textContent = cfg.wkTail ? ('已设置（尾四位 ' + cfg.wkTail + (cfg.wkDemo?' · 演练态':'') + '）') : '未设置';
+  renderSlots();
+}
+loadSvc();
+})();
 })();
