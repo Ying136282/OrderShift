@@ -15,6 +15,9 @@
 !examples/
 !desktop/
 !docs/
+# 层内排除：真实条例与备案案为家主私有法体系，永不上公开仓
+# 依据：家主裁决 2026-12-30（3fd427e 泄露事故复盘，历史重写已清除）
+docs/regulations/
 # GD-2026-12-28-04 批红放行·default_world 三件为产品必需批红件
 !default_world/
 
