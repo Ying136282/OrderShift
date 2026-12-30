@@ -2137,7 +2137,7 @@ WAIPIN_ASSEMBLY = {   # 外聘档（GD-2026-12-29-11 件1·章程第四条·#214
     'label': '外聘档 · 客卿槽位卡',
     'note': '章程第四条：装配档增设外聘档·十条试点梯首聘一家（第十条）·五段环候→聘→役→衡→退·动词白名单五枚（接单/拆单/施工/报验/交付）',
     'departments': [
-        {'key': 'keqing', 'name': '客卿', 'desc': '外聘执行', 'status': '候', 'entry': {'kind': 'panel', 'src': 'keqing', 'title': '客卿 · 五段环'},
+        {'key': 'keqing', 'name': '客卿', 'desc': 'TRAE CLI 2.0 在役·聘段试运行（会员池直调·session 档审计）', 'status': '聘', 'entry': {'kind': 'panel', 'src': 'keqing', 'title': '客卿 · 五段环'},
          'note': '首聘一家试运行·候段零额度零钥·聘段家主亲点'},
     ],
     'service_slots': [
@@ -2151,10 +2151,12 @@ KEQING = {   # 真源42 客卿区卡（GD-2026-12-29-11 件5·章程生效投影
     'law': '《吏部客卿招聘章程》v1.0 · 修正案册 #214 备案成立（2026-12-29 12:53:05 家主亲点备案·落字节 gov/条例/gongshu/）',
     'ladder': '决议会条例 v1.2 第十二条（实体引入梯 #215 备案成立）·准入五门：形态/主体/协议/审计/额度',
     'cycle': '五段环：候→聘→役→衡→退（章程第十二条·动词白名单五枚：接单/拆单/施工/报验/交付）',
-    'current': '候段——首聘一家试运行（第十条）·候选名册四形态初核+真网查访（tools/候选名册.jsonl 5 行）',
-    'hubu_ledger': '户部额度源账已立账（tools/户部额度源账.jsonl·一数一账）·候段零数值·额度数值随聘段批红拨入',
-    'slot': 'keqing/intake 在册（只读·三态 404/403/429·2026-12-29 注册）',
+    'current': '聘段——首聘 TRAE CLI 2.0 试运行（第十条·GD-2026-12-29-12 聘案 v2·exec 冒烟实答+session 档审计真源实勘）·候选名册在册查访（tools/候选名册.jsonl 7 行）',
+    'hubu_ledger': '户部额度源账单源拨入（tools/户部额度源账.jsonl 3 行·一数一账）——TRAE 会员账号内置池直调（全谱含 DeepSeek-V4.1-Flash-1214/GLM-5.3-Flash）·臣零 key 接触',
+    'slot': 'keqing/intake 在册（只读·三态 404/403/429·2026-12-29 注册·槽位钥发放聘段进行时）',
+    'audit': '审计真源=TRAE CLI 原生 session 档（~/.trae/cli/sessions/rollout-*.jsonl·function_call/output 逐动作+token_usage_record 逐 token 实勘）',
     'isolation': '客卿施工隔离：自属 worktree/分支施工·经洗码段入正本（章程第五条）·零涉钥零触碰 OrderShift 发版段',
+    'law_ref': '依 #214 章程执行；决策点承引宪法第八章要素法典纲翻法序——零新增动词。',
 }
 data['keqing'] = KEQING   # 客卿区卡投影（纯新增字段）
 
