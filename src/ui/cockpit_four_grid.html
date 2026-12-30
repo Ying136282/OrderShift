@@ -1,4 +1,4 @@
-<!-- origin: winner234/公署驾驶舱_四格样稿_v1.3.html · washed per OS-2026-12-23-01 §8 wash notes (v0.3.1: triangular three-seat layout v1.0 aligned on top of v0.3.0 legislative desk: GD-05 layout/style/script segments added, pane DOM realigned to justice-top/enforce-bottom-left/legislate-bottom-right; v0.4.0: assembly-profile engine + dept band (gd29b-assembly/deptband/css) + settings service book + default_world departments, per OS-2026-12-29-01 four-book freeze): comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; no history -->
+<!-- origin: winner234/公署驾驶舱_四格样稿_v1.3.html · washed per OS-2026-12-23-01 §8 wash notes (v0.3.1: triangular three-seat layout v1.0 aligned on top of v0.3.0 legislative desk: GD-05 layout/style/script segments added, pane DOM realigned to justice-top/enforce-bottom-left/legislate-bottom-right; v0.4.0: assembly-profile engine + dept band (gd29b-assembly/deptband/css) + settings service book + default_world departments, per OS-2026-12-29-01 four-book freeze; v0.4.1: process card & pane swap (gd30-gx/css+wrap+js)): comments mechanism-only; real paths/identifiers -> placeholders; demo-world fakes; no history -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -146,6 +146,24 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
 .sifa-col::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 @media(max-width:1100px){.sifa-b{flex-direction:column}}
 </style>
+<style id="gd30-gx-css">
+/* ── 工序卡与格位对调（gd30-gx/css · 只加段 · 既有样式段逐字不动 · 全承主题变量）── */
+.gx-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;cursor:pointer}
+.gx-card:hover{border-color:var(--brand)}
+.gx-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--tx);flex-wrap:wrap}
+.gx-badge{font-size:10px;border-radius:9px;padding:1px 8px;border:1px solid var(--line);color:var(--tx3)}
+.gx-badge.run{color:var(--brand);border-color:var(--brand)}
+.gx-prog{font-size:10px;color:var(--tx3)}
+.gx-nodes{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.gx-node{border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:10px;color:var(--tx);background:var(--panel)}
+.gx-node b{color:var(--brand)}
+.gx-node.gate{border-color:var(--brand)}
+.gx-last{margin-top:6px;font-size:10px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-heng{margin-top:4px;font-size:10px;color:var(--tx3)}
+#grid.gx-swapped #pane-shufang{grid-column:auto}
+#grid.gx-swapped #pane-zhixing{grid-column:1 / -1}
+#grid.gx-swapped #pane-shufang .sifa-col:not(#sifa-col-seal){display:none}
+</style>
 <style id="gd29b-css">
 /* ── 装配档部门导航带样式（G-ref-05 件1+件2 · 只加段 · 既有样式段逐字不动 · 全承主题变量）── */
 .asm-band{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -211,6 +229,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Microsoft YaHei","PingFan
         <span class="quad-tab" data-q="常驻值守班" title="值班 · 常设×长驻">常驻值守班</span>
       </div>
       <div id="zx-tickets"></div>
+      <div id="gx-wrap"></div><!-- 工序卡容器（gd30-gx · 数据源 gongxu · 渲染见 gd30-gx-js） -->
     </div>
   </div>
 
@@ -943,6 +962,60 @@ var rb=document.createElement('button'); rb.className='kbtn'; rb.textContent='�
 rb.title='清记忆 · 三格默认布局（司法 | 执法 | 立法）'; /* G-ref-05 必要适配 */
 rb.onclick=function(){ localStorage.removeItem('ck19.grid'); applyOrder(DEF); };
 tb.appendChild(rb);
+})();
+</script>
+<script id="gd30-gx-js">
+/* ── 工序卡与格位对调（gd30-gx/js · 数据源 gongxu · 只加段 · 零写口 · 弹层承 showCard 既制 · 对调承 ck19 记忆惯例）── */
+(function(){
+"use strict";
+var D = window.COCKPIT_DATA || {}, G = D.gongxu || {};
+var grid = document.getElementById('grid'), wrap = document.getElementById('gx-wrap');
+var GATE = 'N7 批红';
+function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function badge(){
+  if(!G.connected) return ['源缺 · 空态零编造',''];
+  if((G.守恒||'').indexOf('绿')>=0) return ['已完 · 冒烟回放','run'];
+  return ['运行中','run'];
+}
+function render(){
+  var h, nodes = G.nodes||[];
+  if(G.connected){
+    var b = badge();
+    var last = (G.rows&&G.rows.length)? G.rows[G.rows.length-1] : {};
+    h = '<div class="gx-card" id="gx-card" title="点击：工序运行图升上格全宽 · 司法格转最简条（再点换回）">'
+      + '<div class="gx-h"><span>⛓️ 工序卡 · 立法链首航工序</span><span class="gx-badge '+b[1]+'">'+esc(b[0])+'</span>'
+      + '<span class="gx-prog">节点 '+nodes.length+'/'+nodes.length+' · 议会设计→家主法定→总理执行</span></div>'
+      + '<div class="gx-nodes">'+nodes.map(function(n){
+          return '<span class="gx-node'+(n.节点===GATE?' gate':'')+'" data-n="'+esc(n.节点)+'" title="点击看节点详情"><b>'+esc(n.节点)+'</b> '+esc((n.工位标||'').split('/')[0])+' · '+esc(n.型||'')+'</span>';
+        }).join('')+'</div>'
+      + '<div class="gx-last">最近流水：'+esc(last.动作||'—')+'</div>'
+      + (G.守恒 ? '<div class="gx-heng">守恒：'+esc(G.守恒)+' · 投影 '+esc(G.generated||'')+'</div>' : '')
+      + '</div>';
+  } else {
+    h = '<div class="gx-card"><div class="gx-h"><span>⛓️ 工序卡</span><span class="gx-badge">源缺 · 空态零编造</span></div></div>';
+  }
+  wrap.innerHTML = h;
+  var card = document.getElementById('gx-card');
+  if(card) card.onclick = toggleSwap;
+  wrap.querySelectorAll('.gx-node').forEach(function(el){
+    el.onclick = function(ev){
+      ev.stopPropagation();
+      var k = el.getAttribute('data-n');
+      var n = (G.nodes||[]).filter(function(x){ return x.节点===k; })[0]||{};
+      showCard('工序节点 · '+k, ['工位标：'+(n.工位标||'—'),'型：'+(n.型||'—'),'动作：'+(n.动作||'—'),'凭据：'+(n.凭据||'—'),'时刻：'+(n.ts||'—')].join('\n'));
+    };
+  });
+}
+function applySwap(on){
+  grid.classList.toggle('gx-swapped', on);
+  var sf = document.getElementById('pane-shufang'), zx = document.getElementById('pane-zhixing');
+  if(on){ grid.insertBefore(zx, sf); }
+  else { grid.insertBefore(sf, zx); } /* 换回：司法格置于执法格前（zx|sf|yt 序下亦有效·冒烟判3 修复） */
+  try{ if(on) localStorage.setItem('ck19.gxswap','1'); else localStorage.removeItem('ck19.gxswap'); }catch(_){}
+}
+function toggleSwap(){ applySwap(!grid.classList.contains('gx-swapped')); }
+try{ if(localStorage.getItem('ck19.gxswap')==='1'){ grid.classList.add('gx-swapped'); grid.insertBefore(document.getElementById('pane-zhixing'), document.getElementById('pane-shufang')); } }catch(_){}
+render();
 })();
 </script>
 <script id="k19-j6">

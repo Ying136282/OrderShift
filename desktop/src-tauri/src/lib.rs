@@ -1,4 +1,4 @@
-// OrderShift 桌面壳库入口（v0.4.0）：装载 src/ui 静态界面 + LLM 连通命令 + 世界数据层（立法生效口）+ 服务钥托管（world_key 独立 key 名·v0.4 加段）
+// OrderShift 桌面壳库入口（v0.4.1）：装载 src/ui 静态界面 + LLM 连通命令 + 世界数据层（立法生效口）+ 服务钥托管（world_key 独立 key 名·v0.4 加段）
 // 涉钥纪律：API Key 零明文零日志零上传——凭据管理器优先，DPAPI 加密文件回退；界面只显尾四位
 // 对话纪律：对话内容仅进内存不上台账（v0.2 口径家主已裁）
 use serde::{Deserialize, Serialize};

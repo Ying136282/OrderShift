@@ -2157,6 +2157,31 @@ KEQING = {   # 真源42 客卿区卡（GD-2026-12-29-11 件5·章程生效投影
     'isolation': '客卿施工隔离：自属 worktree/分支施工·经洗码段入正本（章程第五条）·零涉钥零触碰 OrderShift 发版段',
 }
 data['keqing'] = KEQING   # 客卿区卡投影（纯新增字段）
+
+# ── 真源43 工序流水投影（P-2026-12-30-33/#264《四格前端运行条例增补案》第五条之一·真源清单 39→40·只读·源缺空态零编造）──
+GONGXU_PANEL = {'connected': False, 'count': 0, 'nodes': [], 'rows': [], 'error': ''}
+try:
+    _gx_path = os.path.join(ROOT, 'tools', '工序流水册.jsonl')
+    if os.path.exists(_gx_path):
+        _gx_rows = [json.loads(_l) for _l in open(_gx_path, encoding='utf-8') if _l.strip()]
+        _gx_nodes = {}
+        for _r in _gx_rows:
+            _n = _r.get('节点') or ''
+            if _n.startswith('N'):
+                _gx_nodes[_n] = {'节点': _n, '型': _r.get('型') or '', '工位标': _r.get('工位标') or '',
+                                 '动作': _r.get('动作') or '', '凭据': _r.get('凭据') or '', 'ts': _r.get('ts') or ''}
+        _gx_heng = next((_r for _r in reversed(_gx_rows) if _r.get('节点') == '守恒勾稽'), {})
+        GONGXU_PANEL = {'connected': True, 'count': len(_gx_rows), 'rows': _gx_rows[-50:],
+                        'nodes': [_gx_nodes[_k] for _k in sorted(_gx_nodes)],
+                        '守恒': _gx_heng.get('凭据') or '', 'generated': datetime.now(TZ).strftime('%Y-%m-%d %H:%M')}
+        print('真源43 工序流水: connected 行=%d 节点=%d' % (GONGXU_PANEL['count'], len(GONGXU_PANEL['nodes'])))
+    else:
+        print('真源43 工序流水: 源缺空态零编造')
+except Exception as _gx_e:
+    GONGXU_PANEL = {'connected': False, 'count': 0, 'nodes': [], 'rows': [], 'error': str(_gx_e)}
+    print('真源43 工序流水: 异常', _gx_e)
+data['gongxu'] = GONGXU_PANEL   # 真源43 工序流水投影（#264 第五条之一·纯新增字段·棒4 工序卡取数源）
+
 out = os.path.join(ROOT, '公署驾驶舱_data.js')
 with open(out, 'w', encoding='utf-8') as f:
     f.write('/* 公署驾驶舱真数据投影 · 机械岗生成 · 真源只读未触碰 · ' + data['generated'] + ' */\n')
