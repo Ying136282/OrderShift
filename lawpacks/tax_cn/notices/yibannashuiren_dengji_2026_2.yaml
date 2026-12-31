@@ -2,7 +2,8 @@
 # 正源：国家税务总局江苏省税务局官方转载页 jiangsu.chinatax.gov.cn/art/2026/1/1/art_23636_11682.html（总局政策文件·总局法规库解读页在案互证 fgk.chinatax.gov.cn/zcfgk/c100015/c5246541/content.html）
 # 文号：国家税务总局公告2026年第2号
 # 制发：2026-01-01 国家税务总局（成文日期·正源页文号栏照录）· 施行：2026-01-01（第十二条·2018年第6号公告、国税发〔2010〕40号同时废止）
-# 附件：1.增值税一般纳税人登记表.doc 2.选择按照小规模纳税人纳税的情况说明.doc（附件正源在库候装）
+# 附件：1.增值税一般纳税人登记表.doc 2.选择按照小规模纳税人纳税的情况说明.doc
+# 附件转写：两件全部机器直转讫（annexes/yibannashuiren_dengji_2026_2_annex1..2.yaml·正源原件 SHA256 在件·机验双证在案）
 # 挂接：增值税法+实施条例（codes/rules 两件在库）·与 财政部 税务总局公告2026年第9/10/25号 成配套群
 # 核对状态：逐字正源 2026-12-31（出门闸三刀·正源核对工序在案）
 pack_ref: tax_cn
@@ -67,7 +68,7 @@ articles:
 
 closing: 特此公告。
 attachments:
-  - 附件：1.增值税一般纳税人登记表.doc
-  - 2.选择按照小规模纳税人纳税的情况说明.doc
+  - 附件：1.增值税一般纳税人登记表.doc → annexes/yibannashuiren_dengji_2026_2_annex1.yaml
+  - 2.选择按照小规模纳税人纳税的情况说明.doc → annexes/yibannashuiren_dengji_2026_2_annex2.yaml
 signature: 国家税务总局
 signed_on: 2026年1月1日
