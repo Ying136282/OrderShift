@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.34.0
+version: 0.35.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -153,6 +153,11 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
     document_no: 国家税务总局公告2024年第11号
     status: current
     source_status: verbatim    # 2024-12-01 施行·逐字正源 2026-12-31（总局法规库官方页）·机验全文流零差异 12条+4子段·附件两表单 doc 机器直转讫（annexes/ 两件·机验双证在案）
+  - notice: 国家税务总局关于发布《纳税缴费信用管理办法》的公告
+    file: notices/xinyong_jiaofei_2025_12.yaml
+    document_no: 国家税务总局公告2025年第12号
+    status: current
+    source_status: verbatim    # 2025-07-01 施行·逐字正源 2026-12-31（gov.cn 页+fgk 页互证）·办法 36 条·机验全文流零差异 5158 字符·附件 6 件机器直转讫（xls 1 件+doc 5 件·机验双证在案）·本件同时废止旧纳税信用群九件（N1 实勘时效判定在案）
 
 fees_manifest:                # 层5 规费全国性依据（逐字纪律同 rules）
   - fee: 社会保险费征缴暂行条例
