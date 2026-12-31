@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.20.0
+version: 0.21.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -92,6 +92,10 @@ rules_manifest:                # 层3 实施细则（行政法规·逐字纪律�
     file: rules/xiaofeishui_2008.yaml
     status: current
     source_status: verbatim   # 国务院令第539号·2008修订 2009-01-01 施行·逐字正源 2026-12-31·机验 40 段全同+gov.cn 页 17/17 条互证在案·附税目税率表候单装留痕
+  - rule: 中华人民共和国房产税暂行条例
+    file: rules/fangchanfa_1986.yaml
+    status: current
+    source_status: verbatim   # 国发〔1986〕90号·2011修订 1986-10-01 施行·逐字正源 2026-12-31·机验 19 段全同+总局法规库页 11/11 条互证在案
 
 notices_manifest:              # 层4 公告（部门规范性文件·带文号+生效日+现行有效标）
   - notice: 关于增值税法施行后增值税优惠政策衔接事项的公告
