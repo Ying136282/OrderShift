@@ -33,4 +33,9 @@ items_manifest:
     file: notices/shenbao_biao_2026_24.yaml
     document_no: 国家税务总局公告2026年第24号
     status: current
-    source_status: verbatim    # 总局法规库页原标"尚未生效"·2027-01-01 施行·2026-12-31 家主口谕转 current·逐字正源 2026-12-31·机验 27/27 行零差异·附件六件机器直转讫（annexes/ 六件·机验双证在案）
+    source_status: verbatim    # 总局法规库页原标"尚未生效"·2027-01-01 施行·2026-12-31 口谕转 current·逐字正源 2026-12-31·机验 27/27 行零差异·附件六件机器直转讫（annexes/ 六件·机验双证在案）
+  - notice: 国家税务总局关于推广应用全面数字化电子发票的公告
+    file: notices/shudian_tuiguang_2024_11.yaml
+    document_no: 国家税务总局公告2024年第11号
+    status: current
+    source_status: verbatim    # 2024-12-01 施行·逐字正源 2026-12-31（总局法规库官方页）·机验全文流零差异 12条+4子段·附件两表单 doc 机器直转讫（annexes/ 两件·机验双证在案）

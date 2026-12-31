@@ -2,7 +2,7 @@
 # 正源：国家税务总局政策法规库官方页 fgk.chinatax.gov.cn/zcfgk/c100012/c5254020/content.html（海南省局官方转载页互证 hainan.chinatax.gov.cn/xxgk_6_1/01168782.html）
 # 文号：国家税务总局公告2026年第24号
 # 成文：2026-12-01（总局页文号栏照录）· 施行：2027-01-01（第八条）
-# 时效：正源页原标"尚未生效"→ 2026-12-31 家主口谕转 current（施行日 2027-01-01·转换留痕在案）
+# 时效：正源页原标"尚未生效"→ 2026-12-31 口谕转 current（施行日 2027-01-01·转换留痕在案）
 # 附件：1.增值税及附加税费申报表.xls 2.填写说明.wps 3.预缴表及附列资料.xls 4.预缴表填写说明.doc 5.废止的税务规范性文件目录.xls 6.修改的税务规范性文件目录.xls
 # 附件转写：六件全部机器直转讫（annexes/shenbao_biao_2026_24_annex1..6.yaml·正源原件 SHA256 在件·机验双证在案）
 # 挂接：增值税法+实施条例（codes/rules 在库）·征管法+实施细则（codes/rules 在库）·废止/修改目录候 2027-01-01 生效日挂接
@@ -15,7 +15,7 @@ document_no: 国家税务总局公告2026年第24号
 issued_by: 国家税务总局
 issued_on: 2026-12-01
 effective_on: 2027-01-01
-status: current             # 2026-12-31 家主口谕由 not_yet_effective 转 current（施行日 2027-01-01·转换留痕在案）
+status: current             # 2026-12-31 口谕由 not_yet_effective 转 current（施行日 2027-01-01·转换留痕在案）
 source_url: https://fgk.chinatax.gov.cn/zcfgk/c100012/c5254020/content.html
 verbatim: true
 

@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.33.0
+version: 0.34.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -12,7 +12,7 @@ layers:
   rules: 实施细则（行政法规·征管法实施细则已装）
   notices: 公告（部门规范性文件·候装·带文号生效日·现行有效标）
   gongxu: 工序卡投影（申报工序·期限算法·应备件清单）
-  fees: 规费全国性依据（2026-12-31 家主口谕新立·带文号+征收依据+现行有效标）
+  fees: 规费全国性依据（2026-12-31 口谕新立·带文号+征收依据+现行有效标）
 
 codes_manifest:
   - law: 中华人民共和国宪法
@@ -132,7 +132,7 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
     file: notices/zhengshui_fanwei_2026_9.yaml
     document_no: 财政部 税务总局公告2026年第9号
     status: current
-    source_status: verbatim    # 2026-01-01 施行·逐字正源 2026-12-31·附件两注释 PDF 挂接候转写
+    source_status: verbatim    # 2026-01-01 施行·逐字正源 2026-12-31·附件两注释 PDF 机器直转讫（annexes/ 两件·机验双证在案）
   - notice: 关于明确非应税交易等增值税有关事项的公告
     file: notices/feiying_jiaoyi_2026_25.yaml
     document_no: 财政部 税务总局公告2026年第25号
@@ -147,7 +147,12 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
     file: notices/shenbao_biao_2026_24.yaml
     document_no: 国家税务总局公告2026年第24号
     status: current
-    source_status: verbatim    # 总局页原标"尚未生效"·2027-01-01 施行·2026-12-31 家主口谕转 current·逐字正源·机验 27/27 行零差异·附件六件转写讫
+    source_status: verbatim    # 总局页原标"尚未生效"·2027-01-01 施行·2026-12-31 口谕转 current·逐字正源·机验 27/27 行零差异·附件六件转写讫
+  - notice: 国家税务总局关于推广应用全面数字化电子发票的公告
+    file: notices/shudian_tuiguang_2024_11.yaml
+    document_no: 国家税务总局公告2024年第11号
+    status: current
+    source_status: verbatim    # 2024-12-01 施行·逐字正源 2026-12-31（总局法规库官方页）·机验全文流零差异 12条+4子段·附件两表单 doc 机器直转讫（annexes/ 两件·机验双证在案）
 
 fees_manifest:                # 层5 规费全国性依据（逐字纪律同 rules）
   - fee: 社会保险费征缴暂行条例
