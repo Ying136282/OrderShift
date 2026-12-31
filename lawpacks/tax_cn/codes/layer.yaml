@@ -64,3 +64,8 @@ items_manifest:
     status: current
     source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2017 通过 10 条·机验 10 段逐段全同）
     source_url: http://www.npc.gov.cn/npc/c2/c12435/c12488/201905/t20190521_271474.html
+  - law: 中华人民共和国耕地占用税法
+    file: codes/gengdizhanyongfa_2018.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 通过 16 条·机验 31 段逐段全同·附各省平均税额表图片候单装留痕）
+    source_url: http://www.npc.gov.cn/c2/c12435/201905/t20190521_276764.html
