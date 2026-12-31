@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.18.0
+version: 0.19.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -74,6 +74,10 @@ codes_manifest:
     file: codes/huanbaoshuifa_2016.yaml
     status: current
     source_status: verbatim   # 逐字正源已装载（国家法律法规数据库全文·长春市生态环境局官方页转载·2025-10-28 第二次修正现行版 29 条 65 段·机验逐段全同+人大网 2018 版逐条互证在案·主席令第六十二号·附表两件候单装留痕）
+  - law: 中华人民共和国船舶吨税法
+    file: codes/dunshuifa_2017.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（财政部关税司官方页 2018 修正版 22 条 61 段·与税务总局法规库页 22/22 条双官方页互证全同·机验逐段全同在案·主席令第八十五号·2018-10-26 打包决定修正·附税目税率表图片候单装留痕）
 
 rules_manifest:                # 层3 实施细则（行政法规·逐字纪律同 codes）
   - rule: 中华人民共和国税收征收管理法实施细则
