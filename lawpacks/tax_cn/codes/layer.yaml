@@ -37,4 +37,8 @@ items_manifest:
     file: codes/guanshuifa_2024.yaml
     status: current
     source_status: verbatim   # 逐字正源已装载（辽宁税务局法规库官方页·海关总署页 412 换道留痕·2024 通过 72 条·机验 72/72 逐段全同·附税则候转留痕）
+  - law: 中华人民共和国车辆购置税法
+    file: codes/chegoushuifa_2018.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 通过 19 条·机验 30 段逐段全同）
     source_url: http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-09/05/content_2060671.htm
