@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.36.0
+version: 0.37.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -163,6 +163,11 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
     document_no: 国家税务总局公告2019年第38号
     status: current
     source_status: verbatim    # 2020-02-01 施行·页标全文有效·逐字正源 2026-12-31·机验全文流双实现互证零差异（6条·1786字符·废止清单六件文号照录）
+  - law: 重大税收违法失信主体信息公布管理办法
+    file: notices/shixin_zhuti_54ling.yaml
+    document_no: 国家税务总局令第54号
+    status: current
+    source_status: verbatim    # 部门规章级（总局令）·2022-02-01 施行·逐字正源 2026-12-31·机验全文流双实现互证零差异（27条·4336字符·令区+办法全量）
 
 fees_manifest:                # 层5 规费全国性依据（逐字纪律同 rules）
   - fee: 社会保险费征缴暂行条例
