@@ -18,7 +18,7 @@ items_manifest:
     file: notices/zhengshui_fanwei_2026_9.yaml
     document_no: 财政部 税务总局公告2026年第9号
     status: current
-    source_status: verbatim    # 逐字正源 2026-12-31·机验 7/7 行零差异·附件两注释 PDF 正源挂接候转写
+    source_status: verbatim    # 逐字正源 2026-12-31·机验 7/7 行零差异·附件两注释 PDF 机器直转讫（annexes/ 两件 34 页·机验双证在案）
   - notice: 关于明确非应税交易等增值税有关事项的公告
     file: notices/feiying_jiaoyi_2026_25.yaml
     document_no: 财政部 税务总局公告2026年第25号
