@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.28.0
+version: 0.29.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -154,6 +154,10 @@ fees_manifest:                # 层5 规费全国性依据（逐字纪律同 rul
     file: fees/shebaozhengjiao_1999.yaml
     status: current
     source_status: verbatim   # 国务院令第259号·2019修订·逐字正源 2026-12-31（总局法规库页）·机验 48 段全同+gov.cn 公报页/邹平页（1999 原版）互证在案
+  - fee: 残疾人就业保障金征收使用管理办法
+    file: fees/canbaojin_2015.yaml
+    status: current
+    source_status: verbatim   # 财税〔2015〕72号·2015-10-01 施行·逐字正源 2026-12-31（财政部官网页）·全文流机验 3213 字符全同+浙江局页 27/30 条互证在案（3 条实体/括号排印伪命中已勘定登记）
 
 disciplines:
   - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
