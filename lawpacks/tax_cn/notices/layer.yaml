@@ -14,3 +14,18 @@ items_manifest:
     document_no: 财政部 税务总局公告2026年第10号
     status: current
     source_status: verbatim    # 逐字正源 2026-12-31·机验全文 306 行顺序还原零差异
+  - notice: 关于增值税征税具体范围有关事项的公告
+    file: notices/zhengshui_fanwei_2026_9.yaml
+    document_no: 财政部 税务总局公告2026年第9号
+    status: current
+    source_status: verbatim    # 逐字正源 2026-12-31·机验 7/7 行零差异·附件两注释 PDF 正源挂接候转写
+  - notice: 关于明确非应税交易等增值税有关事项的公告
+    file: notices/feiying_jiaoyi_2026_25.yaml
+    document_no: 财政部 税务总局公告2026年第25号
+    status: current
+    source_status: verbatim    # 2026-09-01 施行·逐字正源 2026-12-31·机验 26/26 行零差异
+  - notice: 国家税务总局关于增值税一般纳税人登记管理有关事项的公告
+    file: notices/yibannashuiren_dengji_2026_2.yaml
+    document_no: 国家税务总局公告2026年第2号
+    status: current
+    source_status: verbatim    # 逐字正源 2026-12-31·机验 31/31 行零差异·附件两表单挂接候装

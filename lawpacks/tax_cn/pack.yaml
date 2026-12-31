@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.5.0
+version: 0.6.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -47,6 +47,21 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
     document_no: 财政部 税务总局公告2026年第10号
     status: current
     source_status: verbatim    # 2026-01-01 实施·逐字正源 2026-12-31·机验全文零差异
+  - notice: 关于增值税征税具体范围有关事项的公告
+    file: notices/zhengshui_fanwei_2026_9.yaml
+    document_no: 财政部 税务总局公告2026年第9号
+    status: current
+    source_status: verbatim    # 2026-01-01 施行·逐字正源 2026-12-31·附件两注释 PDF 挂接候转写
+  - notice: 关于明确非应税交易等增值税有关事项的公告
+    file: notices/feiying_jiaoyi_2026_25.yaml
+    document_no: 财政部 税务总局公告2026年第25号
+    status: current
+    source_status: verbatim    # 2026-09-01 施行·逐字正源 2026-12-31·机验 26/26 行零差异
+  - notice: 国家税务总局关于增值税一般纳税人登记管理有关事项的公告
+    file: notices/yibannashuiren_dengji_2026_2.yaml
+    document_no: 国家税务总局公告2026年第2号
+    status: current
+    source_status: verbatim    # 2026-01-01 施行·逐字正源 2026-12-31·机验 31/31 行零差异
 
 disciplines:
   - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
