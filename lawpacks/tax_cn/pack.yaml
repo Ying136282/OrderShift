@@ -65,8 +65,8 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
   - notice: 国家税务总局关于发布《增值税及附加税费申报表》及有关征管事项的公告
     file: notices/shenbao_biao_2026_24.yaml
     document_no: 国家税务总局公告2026年第24号
-    status: not_yet_effective
-    source_status: verbatim    # 总局页原标"尚未生效"·2027-01-01 施行·逐字正源 2026-12-31·机验 27/27 行零差异·附件六件转写讫
+    status: current
+    source_status: verbatim    # 总局页原标"尚未生效"·2027-01-01 施行·2026-12-31 家主口谕转 current·逐字正源·机验 27/27 行零差异·附件六件转写讫
 
 disciplines:
   - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
