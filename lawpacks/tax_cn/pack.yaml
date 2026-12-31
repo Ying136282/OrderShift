@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.2.0
+version: 0.3.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -9,7 +9,7 @@ uninstall: 整目录移除+装载方账册留痕一行（append-only，账不删
 layers:
   constitution: 税收法定原则（引宪法第56条+立法法税收法定条款）
   codes: 税种法（法律层级·主席令公布）
-  rules: 实施细则（行政法规·候装）
+  rules: 实施细则（行政法规·征管法实施细则已装）
   notices: 公告（部门规范性文件·候装·带文号生效日·现行有效标）
   gongxu: 工序卡投影（申报工序·期限算法·应备件清单）
 
@@ -33,9 +33,9 @@ codes_manifest:
 
 rules_manifest:                # 层3 实施细则（行政法规·逐字纪律同 codes）
   - rule: 中华人民共和国税收征收管理法实施细则
-    file: （候装 v0.3.0）
+    file: rules/zhengguanshishishi_2002.yaml
     status: current
-    source_status: pending     # 正源已勘（司法部行政法规库 xzfg.moj.gov.cn/front/law/detail?LawID=1386）·正文候次轮逐字装载
+    source_status: verbatim   # 逐字正源已装载（xzfg.moj.gov.cn 官方页 LawID=602 现行版 113 条·机验逐条全同在案）
 
 notices_manifest:              # 层4 公告（部门规范性文件·带文号+生效日+现行有效标）
   - notice: （空·首件候装）

@@ -10,7 +10,7 @@ disciplines:
 
 items_manifest:
   - rule: 中华人民共和国税收征收管理法实施细则
-    file: （候装 v0.3.0）
+    file: rules/zhengguanshishishi_2002.yaml
     status: current
-    source_status: pending     # 书目行先立·正文候次轮逐字正源装载
-    source_url_pending: https://xzfg.moj.gov.cn/front/law/detail?LawID=1386
+    source_status: verbatim   # 逐字正源已装载（xzfg.moj.gov.cn 官方页 LawID=602 现行版 113 条·机验逐条全同在案）
+    source_url: https://xzfg.moj.gov.cn/front/law/detail?LawID=602
