@@ -1,0 +1,26 @@
+# 底座 · 凭据层单据 schema（法源包共享形制·公开简化版 v0.1.0）
+# 提炼自装载方工单/流水账册形制（append-only·一行一事一凭据），非新造。
+# 两实例（tax_cn 实法域/production_hu 自法域）共用本凭据层——单据是两域之间的通用货币。
+version: 0.1.0
+nature: 公开简化形制（私形制三层降维：法性/引用/名号已脱敏）
+
+voucher:                    # 单据（劳动对象的流转凭据）
+  voucher_id: string        # 单据号（唯一·不重不漏）
+  voucher_type: enum        # 单据型：order(工单)/issue(入库)/release(出库)/invoice(发票)/return(退回)
+  created_at: datetime      # 产生时刻
+  ref_flow: string          # 承引流水行号（append-only 账册行 id）
+  parties:                  # 主体（企业自订层命名）
+    from: string
+    to: string
+  amount: {value: decimal, currency: CNY}
+  tax_fields:               # 税法域字段（发票/申报凭据·实法域只读引用）
+    invoice_kind: enum      # paper(纸质)/electronic(电子)——两型同等法律效力（增值税法第三十四条）
+    tax_rate: decimal       # 适用税率/征收率
+    tax_amount: decimal     # 税额（价外税·交易凭证单独列明——增值税法第七条）
+    deduction_ref: string   # 扣税凭证引（进项抵扣依据——增值税法第十六条第三款）
+  status: enum              # draft/issued/settled/void（作废加行冲正不删行）
+
+ledger_rules:
+  - append_only：一行一事一凭据一时刻，永不涂改，冲正走新增行
+  - 追溯链：申报表（汇总凭据）→发票（法定票证）→出库/入库单（工序凭据）→工单（劳动对象起点）
+  - 凭据双重身份：invoice 型单据对自法域=工序产出凭据，对实法域=法定票证——同一对象两套法性

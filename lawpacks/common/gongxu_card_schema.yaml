@@ -1,0 +1,29 @@
+# 底座 · 工序卡形制（法源包共享形制·公开简化版 v0.1.0）
+# 提炼自装载方工序流水形制：工序运行图+守恒勾稽+最近流水摘要，公开简化版。
+version: 0.1.0
+nature: 公开简化形制（私形制三层降维已脱敏）
+
+gongxu_card:                # 工序卡（一卡一工序·挂法源引用）
+  card_id: string
+  title: string
+  law_refs:                 # 法源卡（条条带出处——零伪造纪律）
+    - law: string           # 法名
+      article: string       # 条款号
+      quote: string         # 条文关键句（逐字引注·标源）
+      effective_on: date
+  nodes:                    # 工序节点（运行图）
+    - node_id: string
+      name: string          # 节点名（如 受理/核算/申报/完税）
+      deadline_rule: string # 期限规则（法定期限算法·引用条款）
+      required_docs: [string]  # 应备件清单（凭据层 voucher_type 引用）
+  flow_projection:          # 流水投影
+    in_count: int           # 入件数
+    out_count: int          # 出件数
+    wip_count: int          # 在途数
+    balance_check: "入件数 = 出件数 + 在途数"   # 守恒勾稽式
+  recent_rows:              # 最近流水摘要（append-only 引用）
+
+edit_rules:
+  - 法源卡只读（实法域引用·零改写）
+  - 节点/应备件可由自法域批红修订（自订层·地板约束：不得低于所引实法义务底线）
+  - 流水行 append-only

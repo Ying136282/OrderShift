@@ -1,0 +1,50 @@
+# 工序卡演示 · 小规模纳税人季度增值税申报（首发说服力件）
+card_id: demo-xiaoguimo-jidu-shenbao
+title: 小规模纳税人季度增值税申报
+pack_ref: tax_cn
+nature: 演示卡（形制展示·企业按自订层复制自用）
+
+law_refs:
+  - law: 中华人民共和国增值税法
+    article: 第九条
+    quote: 本法所称小规模纳税人，是指年应征增值税销售额未超过五百万元的纳税人。
+    effective_on: 2026-01-01
+  - law: 中华人民共和国增值税法
+    article: 第八条第二款
+    quote: 小规模纳税人可以按照销售额和征收率计算应纳税额的简易计税方法，计算缴纳增值税。
+    effective_on: 2026-01-01
+  - law: 中华人民共和国增值税法
+    article: 第十一条
+    quote: 适用简易计税方法计算缴纳增值税的征收率为百分之三。
+    effective_on: 2026-01-01
+  - law: 中华人民共和国增值税法
+    article: 第三十条第二款
+    quote: 纳税人以一个月或者一个季度为一个计税期间的，自期满之日起十五日内申报纳税。
+    effective_on: 2026-01-01
+
+nodes:
+  - node_id: n1
+    name: 受理
+    deadline_rule: 计税期间届满即入卡（按季核定——第三十条第一款）
+    required_docs: [order, issue, release]
+  - node_id: n2
+    name: 核算
+    deadline_rule: 无法定期限（企业自订节点·自法域）
+    required_docs: [invoice]
+    note: 应纳税额=当期销售额×征收率3%（第十四条第二款·第十一条）
+  - node_id: n3
+    name: 申报
+    deadline_rule: 自期满之日起十五日内申报纳税（第三十条第二款·法定期限）
+    required_docs: [voucher_declaration]
+  - node_id: n4
+    name: 完税
+    deadline_rule: 申报期限内缴纳（征管法义务·候征管法正文装载后补条引）
+    required_docs: [voucher_payment]
+
+flow_projection:
+  in_count: 1
+  out_count: 0
+  wip_count: 1
+  balance_check: 入件数 = 出件数 + 在途数
+recent_rows:
+  - 演示行：本卡为形制展示样例——企业装载后按自法域批红复制自订（示例非条文·零伪造纪律）

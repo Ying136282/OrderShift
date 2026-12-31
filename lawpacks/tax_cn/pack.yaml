@@ -1,0 +1,37 @@
+# 法源包清单 · tax_cn（中国税法·只读实法域）
+pack: tax_cn
+version: 0.1.0
+pack_date: 2026-12-31
+legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
+depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
+uninstall: 整目录移除+装载方账册留痕一行（append-only，账不删货撤走）
+
+layers:
+  constitution: 税收法定原则（引宪法第56条+立法法税收法定条款）
+  codes: 税种法（法律层级·主席令公布）
+  rules: 实施细则（行政法规·候装）
+  notices: 公告（部门规范性文件·候装·带文号生效日·现行有效标）
+  gongxu: 工序卡投影（申报工序·期限算法·应备件清单）
+
+codes_manifest:
+  - law: 中华人民共和国增值税法
+    file: codes/zengzhishifa_2024.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（mof.gov.cn 官方页·三刀核对在案）
+  - law: 中华人民共和国税收征收管理法
+    file: （候装 v0.2.0）
+    status: current
+    source_status: pending    # 书目行先立·正文候次轮逐字正源装载
+  - law: 中华人民共和国企业所得税法
+    file: （候装 v0.2.0）
+    status: current
+    source_status: pending
+  - law: 中华人民共和国个人所得税法
+    file: （候装 v0.2.0）
+    status: current
+    source_status: pending
+
+disciplines:
+  - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
+  - 时效：status 标现行有效；废止不删行（append-only 留痕形制）
+  - 私产隔离：本包永不含装载方自建法条文（出门闸私产隔离扫描在案）
