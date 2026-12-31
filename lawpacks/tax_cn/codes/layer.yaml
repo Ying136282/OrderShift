@@ -41,4 +41,8 @@ items_manifest:
     file: codes/chegoushuifa_2018.yaml
     status: current
     source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 通过 19 条·机验 30 段逐段全同）
+  - law: 中华人民共和国车船税法
+    file: codes/checchuanshuifa_2011.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2011 通过 2019 修正版 13 条·机验 21 段逐段全同·附税目税额表候转留痕）
     source_url: http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-09/05/content_2060671.htm

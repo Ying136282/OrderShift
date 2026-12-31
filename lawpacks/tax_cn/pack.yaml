@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.10.0
+version: 0.11.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -42,6 +42,10 @@ codes_manifest:
     file: codes/chegoushuifa_2018.yaml
     status: current
     source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 通过 19 条·机验 30 段逐段全同）
+  - law: 中华人民共和国车船税法
+    file: codes/checchuanshuifa_2011.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2011 通过 2019 修正版 13 条·机验 21 段逐段全同·附税目税额表候转留痕）
 
 rules_manifest:                # 层3 实施细则（行政法规·逐字纪律同 codes）
   - rule: 中华人民共和国税收征收管理法实施细则
