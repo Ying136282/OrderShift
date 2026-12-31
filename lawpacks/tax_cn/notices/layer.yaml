@@ -9,7 +9,8 @@ disciplines:
   - 与 codes/rules 层挂接：公告件头注记所引法律/细则条款号引注
 
 items_manifest:
-  - notice: （空·首件候装）
-    file: （候装）
-    status: none
-    source_status: none        # 首件按业务实际增补·零伪造纪律：不凭记忆造公告
+  - notice: 关于增值税法施行后增值税优惠政策衔接事项的公告
+    file: notices/youhui_xianjie_2026_10.yaml
+    document_no: 财政部 税务总局公告2026年第10号
+    status: current
+    source_status: verbatim    # 逐字正源 2026-12-31·机验全文 306 行顺序还原零差异
