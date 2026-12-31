@@ -33,4 +33,4 @@ items_manifest:
     file: notices/shenbao_biao_2026_24.yaml
     document_no: 国家税务总局公告2026年第24号
     status: not_yet_effective
-    source_status: verbatim    # 总局法规库页原标"尚未生效"·2027-01-01 施行·逐字正源 2026-12-31·机验 27/27 行零差异·附件六件挂接候装
+    source_status: verbatim    # 总局法规库页原标"尚未生效"·2027-01-01 施行·逐字正源 2026-12-31·机验 27/27 行零差异·附件六件机器直转讫（annexes/ 六件·机验双证在案）
