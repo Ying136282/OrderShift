@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.29.0
+version: 0.30.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -158,6 +158,10 @@ fees_manifest:                # 层5 规费全国性依据（逐字纪律同 rul
     file: fees/canbaojin_2015.yaml
     status: current
     source_status: verbatim   # 财税〔2015〕72号·2015-10-01 施行·逐字正源 2026-12-31（财政部官网页）·全文流机验 3213 字符全同+浙江局页 27/30 条互证在案（3 条实体/括号排印伪命中已勘定登记）
+  - fee: 征收教育费附加的暂行规定
+    file: fees/jiaoyufujia_1986.yaml
+    status: current
+    source_status: verbatim   # 1986 国务院发布·1990/2005/2011 三次修订（国务院令第588号）·1986-07-01 施行·逐字正源 2026-12-31（司法部库 LawID=102）·机验 18 段全同+江西局页 13/13 条互证在案
 
 disciplines:
   - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
