@@ -103,6 +103,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
     <div class="navitem" data-book="data"><span class="no">④</span>数据册</div>
     <div class="navitem" data-book="law"><span class="no">⑤</span>法度区</div>
     <div class="navitem" data-book="service"><span class="no">⑥</span>服务册</div>
+    <div class="navitem" data-book="lawpack"><span class="no">⑦</span>法源册</div>
   </div>
   <div id="content">
 
@@ -249,10 +250,30 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
       <div class="law-lock" id="svModeNote">…</div>
     </div>
 
+    <!-- ── ⑦ 法源册（v0.4.3 件1 · 只加段 · 既有册零触碰）──
+         在册包列表（lawpack_status·零写口投影）+ 装载口（源目录路径→lawpack_mount·Rust 侧白名单+pack.yaml 校验兜底）
+         + 卸载口（lawpack_unmount·整目录移除+账册留痕一行 append-only）· 操作全部落 world 台账 -->
+    <div class="book" id="book-lawpack">
+      <h2>法源册</h2>
+      <div class="desc">法源包装载/卸载口。装载=整包复制入 <b>world\lawpacks\&lt;pack&gt;\</b>（实法域只读挂载·账册留痕一行）；卸载=整目录移除+账留痕一行（append-only·账不删货撤走）。包装形制以包内 pack.yaml 为凭（Rust 侧白名单+存在校验当场拒绝非法包）。</div>
+      <div class="sec">
+        <div class="sec-t">在册法源包（world\lawpacks\ 投影 · 零写口）</div>
+        <div id="lpList"></div>
+        <div style="margin-top:6px"><button class="btn" id="btnLpRefresh">刷新在册列表</button><span class="status" id="lpStatus"></span></div>
+      </div>
+      <div class="sec">
+        <div class="sec-t">装载新包（源目录须含 pack.yaml）</div>
+        <label>法源包源目录</label>
+        <input type="text" id="lpSrc" placeholder="例如 D:\OrderShift\lawpacks\tax_cn" style="max-width:520px">
+        <div class="hint">整包复制（含包内全部层与附件件）；包名以 pack.yaml 的 pack 字段为准，白名单形制外当场拒绝。</div>
+        <div style="margin-top:8px"><button class="btn primary" id="btnLpMount">装载入册</button><span class="status" id="lpMountStatus"></span></div>
+      </div>
+    </div>
+
   </div>
 </div>
 <div id="footer">
-  <span class="ver" id="verText">OrderShift v0.4.2</span>
+  <span class="ver" id="verText">OrderShift v0.4.3</span>
   <a id="checkUpdate" target="_blank" rel="noopener" href="https://github.com/Ying136282/OrderShift/releases/latest">检查更新</a>
   <span>软件免费开源 · 建账服务收费</span>
 </div>

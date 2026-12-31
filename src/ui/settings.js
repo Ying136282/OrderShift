@@ -273,5 +273,64 @@ function loadSvc(){
   renderSlots();
 }
 loadSvc();
+
+/* ---------- ⑦ 法源册（v0.4.3 件1 · 只加段 · 既有册零触碰）----------
+   lawpack_status 投影在册包 · lawpack_mount/unmount 走 Tauri 桥（Rust 侧白名单+pack.yaml 校验兜底）· 操作全落 world 台账
+   注意：本段在服务册 IIFE 作用域内——hasTauri 为布尔（L179）· invoke 封装在本段自备（lpInvoke） */
+function lpInvoke(cmd, args){
+  if (!hasTauri) return Promise.reject(new Error('NOTAURI'));
+  return window.__TAURI__.core.invoke(cmd, args);
+}
+function nowTs(){
+  var d = new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function lpRender(packs){
+  var box = $id('lpList');
+  if (!packs.length){ box.innerHTML = '<div class="sv-slot"><span class="empty">在册无包（world\\lawpacks\\ 为空）</span></div>'; return; }
+  box.innerHTML = '';
+  packs.forEach(function(p){
+    var card = document.createElement('div');
+    card.className = 'sv-slot';
+    card.innerHTML = '<div class="st">📦 ' + p.replace(/</g,'&lt;') + '</div>' +
+      '<div class="sd">挂载点：world\\lawpacks\\' + p.replace(/</g,'&lt;') + '\\（只读实法域）</div>' +
+      '<div style="margin-top:6px"><button class="btn" data-lp-unmount="' + p + '">卸载出册</button></div>';
+    box.appendChild(card);
+  });
+  box.querySelectorAll('[data-lp-unmount]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pack = btn.getAttribute('data-lp-unmount');
+      if (!window.confirm('确认卸载包「' + pack + '」？整目录移除·账册留痕一行（append-only）。')) return;
+      var st = $id('lpStatus');
+      setStatus(st,'wait','⟳ 卸载中…');
+      lpInvoke('lawpack_unmount', { pack: pack, ts: nowTs() })
+        .then(function(msg){ setStatus(st,'ok','✓ ' + msg); loadLawpacks(); })
+        .catch(function(e){ setStatus(st,'err','✗ ' + e); });
+    });
+  });
+}
+function loadLawpacks(){
+  var st = $id('lpStatus');
+  lpInvoke('lawpack_status')
+    .then(function(packs){ setStatus(st,'','在册 ' + packs.length + ' 包'); lpRender(packs || []); })
+    .catch(function(e){
+      setStatus(st,'err','✗ ' + e);
+      if (e && String(e).indexOf('NOTAURI') >= 0) lpRender([]);
+    });
+}
+$id('btnLpRefresh').addEventListener('click', loadLawpacks);
+loadLawpacks();
+
+$id('btnLpMount').addEventListener('click', function(){
+  var st = $id('lpMountStatus');
+  var src = $id('lpSrc').value.trim();
+  if (!src){ setStatus(st,'err','✗ 请填法源包源目录'); return; }
+  if (!hasTauri){ setStatus(st,'err','✗ 需桌面壳（Tauri 桥未挂）'); return; }
+  setStatus(st,'wait','⟳ 装载中…');
+  lpInvoke('lawpack_mount', { srcDir: src, ts: nowTs() })
+    .then(function(msg){ setStatus(st,'ok','✓ ' + msg); $id('lpSrc').value=''; loadLawpacks(); })
+    .catch(function(e){ setStatus(st,'err','✗ ' + e); });
+});
 })();
 })();
