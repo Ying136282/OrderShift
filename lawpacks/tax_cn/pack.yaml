@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.25.0
+version: 0.26.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -112,6 +112,10 @@ rules_manifest:                # 层3 实施细则（行政法规·逐字纪律�
     file: rules/gerensuodeshi_shishitioli_2018.yaml
     status: current
     source_status: verbatim   # 国务院令第707号·2018第四次修订 2019-01-01 施行·逐字正源 2026-12-31·机验 82 段全同+gov.cn 页 36 条互证在案（8 条括注形制伪命中已勘定登记）
+  - rule: 中华人民共和国企业所得税法实施条例
+    file: rules/qiyeshui_shishitioli_2007.yaml
+    status: current
+    source_status: verbatim   # 国务院令第512号·2019第一次修订·2024-12-06第二次修订（现行 132 条）·逐字正源 2026-12-31（司法部库 LawID=1741）·机验 311 段全同+gov.cn 公报页 69 条逐字互证在案（余为括注形制+删条错位伪命中已勘定登记）
 
 notices_manifest:              # 层4 公告（部门规范性文件·带文号+生效日+现行有效标）
   - notice: 关于增值税法施行后增值税优惠政策衔接事项的公告
