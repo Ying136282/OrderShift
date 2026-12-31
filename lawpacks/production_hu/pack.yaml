@@ -1,6 +1,6 @@
 # 法源包清单 · production_hu（生产法域·两层法性混合包）
 pack: production_hu
-version: 0.1.0
+version: 0.4.0
 pack_date: 2026-12-31
 legal_nature: hybrid           # 两层法性混合：positive 层只读实法 + house 层自订可批红
 depends_on: common             # 依赖底座（凭据层 schema+工序卡形制）
@@ -15,13 +15,13 @@ floor_constraint:              # 地板约束：自订层批红不得低于外�
 
 positive_manifest:
   - law: 中华人民共和国安全生产法
-    file: （候装 v0.3.0）
+    file: positive/anquan_shengchanfa_2002.yaml
     status: current
-    source_status: pending     # 书目行先立·正文候次轮逐字正源装载（零伪造）
+    source_status: verbatim    # 2021年第三次修正现行版·逐字正源 2026-12-31·机验 119/119 全同
   - law: 中华人民共和国会计法
-    file: （候装 v0.3.0）
+    file: positive/kuaijifa_1985.yaml
     status: current
-    source_status: pending     # 书目行先立·正文候次轮逐字正源装载（零伪造）
+    source_status: verbatim    # 2024年第三次修正现行版·逐字正源 2026-12-31·机验 51/51 全同
 
 house_manifest:
   - item: 法件模板（条款号/生效日/状态字段空）

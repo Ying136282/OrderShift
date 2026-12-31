@@ -10,10 +10,10 @@ disciplines:
 
 items_manifest:
   - law: 中华人民共和国安全生产法
-    file: （候装 v0.3.0）
+    file: positive/anquan_shengchanfa_2002.yaml
     status: current
-    source_status: pending
+    source_status: verbatim    # 逐字正源 2026-12-31·机验 119/119 全同
   - law: 中华人民共和国会计法
-    file: （候装 v0.3.0）
+    file: positive/kuaijifa_1985.yaml
     status: current
-    source_status: pending
+    source_status: verbatim    # 逐字正源 2026-12-31·机验 51/51 全同
