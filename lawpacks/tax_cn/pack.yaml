@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.27.0
+version: 0.28.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -12,6 +12,7 @@ layers:
   rules: 实施细则（行政法规·征管法实施细则已装）
   notices: 公告（部门规范性文件·候装·带文号生效日·现行有效标）
   gongxu: 工序卡投影（申报工序·期限算法·应备件清单）
+  fees: 规费全国性依据（2026-12-31 家主口谕新立·带文号+征收依据+现行有效标）
 
 codes_manifest:
   - law: 中华人民共和国宪法
@@ -147,6 +148,12 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
     document_no: 国家税务总局公告2026年第24号
     status: current
     source_status: verbatim    # 总局页原标"尚未生效"·2027-01-01 施行·2026-12-31 家主口谕转 current·逐字正源·机验 27/27 行零差异·附件六件转写讫
+
+fees_manifest:                # 层5 规费全国性依据（逐字纪律同 rules）
+  - fee: 社会保险费征缴暂行条例
+    file: fees/shebaozhengjiao_1999.yaml
+    status: current
+    source_status: verbatim   # 国务院令第259号·2019修订·逐字正源 2026-12-31（总局法规库页）·机验 48 段全同+gov.cn 公报页/邹平页（1999 原版）互证在案
 
 disciplines:
   - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
