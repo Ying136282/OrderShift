@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.6.0
+version: 0.7.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -62,6 +62,11 @@ notices_manifest:              # 层4 公告（部门规范性文件·带文号+
     document_no: 国家税务总局公告2026年第2号
     status: current
     source_status: verbatim    # 2026-01-01 施行·逐字正源 2026-12-31·机验 31/31 行零差异
+  - notice: 国家税务总局关于发布《增值税及附加税费申报表》及有关征管事项的公告
+    file: notices/shenbao_biao_2026_24.yaml
+    document_no: 国家税务总局公告2026年第24号
+    status: not_yet_effective
+    source_status: verbatim    # 总局页原标"尚未生效"·2027-01-01 施行·逐字正源 2026-12-31·机验 27/27 行零差异
 
 disciplines:
   - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
