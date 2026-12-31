@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.7.0
+version: 0.8.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -14,6 +14,10 @@ layers:
   gongxu: 工序卡投影（申报工序·期限算法·应备件清单）
 
 codes_manifest:
+  - law: 中华人民共和国宪法
+    file: codes/xianfa_1982.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 第五次修正现行版 143 条+序言 13 段·机验 143/143 全同在案）
   - law: 中华人民共和国增值税法
     file: codes/zengzhishifa_2024.yaml
     status: current

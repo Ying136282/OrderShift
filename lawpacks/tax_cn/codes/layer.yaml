@@ -1,0 +1,36 @@
+# 层形制 · tax_cn/codes（税种法层·法律层级·主席令公布）
+layer: codes
+pack_ref: tax_cn
+legal_nature: positive_law     # 只读实法域·零批红写口
+level: 法律                    # 全国人大及其常委会制定
+disciplines:
+  - 零伪造：条文逐字取官方正源（国家法律法规数据库/人大网/部委官方页），件件标来源 URL+文号+生效日
+  - 装载形制：pack_ref/law/level/layer/articles: no/text/sub（序言型法加 preamble）
+  - 版本不凭记忆断：装载前正源勘定现行版（第X次修正/修订分立）
+
+items_manifest:
+  - law: 中华人民共和国宪法
+    file: codes/xianfa_1982.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 第五次修正现行版 143 条+序言 13 段·机验 143/143 全同在案）
+    source_url: http://www.npc.gov.cn/c34354/amjbfwyh/amjbfwyh002/amjbfwyh003/202409/t20240905_439071.html
+  - law: 中华人民共和国增值税法
+    file: codes/zengzhishifa_2024.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（mof.gov.cn 官方页·三刀核对在案）
+    source_url: https://m.mof.gov.cn/zcfb/202412/t20241225_3950494.htm
+  - law: 中华人民共和国税收征收管理法
+    file: codes/zhengguanfa_2015.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（fgk.chinatax.gov.cn 官方页·现行 2015 修正版 94 条）
+    source_url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5195081/content.html
+  - law: 中华人民共和国企业所得税法
+    file: codes/qiyeshuifa_2007.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（fgk.chinatax.gov.cn 官方页·现行修正版 60 条·2017/2018 两次修正）
+    source_url: https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193018/content.html
+  - law: 中华人民共和国个人所得税法
+    file: codes/gerensuodeshifa_2018.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 第七次修正版 22 条+税率表两张）
+    source_url: http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-09/05/content_2060671.htm
