@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.1.0
+version: 0.2.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -19,17 +19,29 @@ codes_manifest:
     status: current
     source_status: verbatim   # 逐字正源已装载（mof.gov.cn 官方页·三刀核对在案）
   - law: 中华人民共和国税收征收管理法
-    file: （候装 v0.2.0）
+    file: codes/zhengguanfa_2015.yaml
     status: current
-    source_status: pending    # 书目行先立·正文候次轮逐字正源装载
+    source_status: verbatim   # 逐字正源已装载（fgk.chinatax.gov.cn 官方页·现行 2015 修正版 94 条）
   - law: 中华人民共和国企业所得税法
-    file: （候装 v0.2.0）
+    file: codes/qiyeshuifa_2007.yaml
     status: current
-    source_status: pending
+    source_status: verbatim   # 逐字正源已装载（fgk.chinatax.gov.cn 官方页·现行修正版 60 条·2017/2018 两次修正）
   - law: 中华人民共和国个人所得税法
-    file: （候装 v0.2.0）
+    file: codes/gerensuodeshifa_2018.yaml
     status: current
-    source_status: pending
+    source_status: verbatim   # 逐字正源已装载（npc.gov.cn 官方全文页·2018 第七次修正版 22 条+税率表两张）
+
+rules_manifest:                # 层3 实施细则（行政法规·逐字纪律同 codes）
+  - rule: 中华人民共和国税收征收管理法实施细则
+    file: （候装 v0.3.0）
+    status: current
+    source_status: pending     # 正源已勘（司法部行政法规库 xzfg.moj.gov.cn/front/law/detail?LawID=1386）·正文候次轮逐字装载
+
+notices_manifest:              # 层4 公告（部门规范性文件·带文号+生效日+现行有效标）
+  - notice: （空·首件候装）
+    file: （候装）
+    status: none
+    source_status: none        # 首件按业务实际增补·零伪造纪律：不凭记忆造公告
 
 disciplines:
   - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日

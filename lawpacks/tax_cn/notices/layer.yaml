@@ -1,0 +1,15 @@
+# 层形制 · tax_cn/notices（公告层）
+layer: notices
+pack_ref: tax_cn
+legal_nature: positive_law     # 只读实法域·零批红写口
+level: 部门规范性文件          # 部委公告/财税规范性文件级
+disciplines:
+  - 零伪造：全文逐字取官方正源（部委官方页/法规库），件件标来源 URL+文号+生效日
+  - 时效标注：每件必标 现行有效/部分失效/全文废止（废止不删行·append-only 留痕形制）
+  - 与 codes/rules 层挂接：公告件头注记所引法律/细则条款号引注
+
+items_manifest:
+  - notice: （空·首件候装）
+    file: （候装）
+    status: none
+    source_status: none        # 首件按业务实际增补·零伪造纪律：不凭记忆造公告

@@ -1,0 +1,16 @@
+# 层形制 · tax_cn/rules（实施细则层）
+layer: rules
+pack_ref: tax_cn
+legal_nature: positive_law     # 只读实法域·零批红写口
+level: 行政法规                # 国务院制定（实施细则/实施条例级）
+disciplines:
+  - 零伪造：条文逐字取官方正源（司法部行政法规库/部委官方页），件件标来源 URL+文号+生效日
+  - 装载形制：承 codes 层件形制（pack_ref/law/level/articles: no/text/sub）
+  - 与 codes 层挂接：细则件头注记所附法律名与条款号引注
+
+items_manifest:
+  - rule: 中华人民共和国税收征收管理法实施细则
+    file: （候装 v0.3.0）
+    status: current
+    source_status: pending     # 书目行先立·正文候次轮逐字正源装载
+    source_url_pending: https://xzfg.moj.gov.cn/front/law/detail?LawID=1386

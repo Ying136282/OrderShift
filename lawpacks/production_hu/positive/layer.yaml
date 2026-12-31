@@ -1,0 +1,19 @@
+# 层形制 · production_hu/positive（外切入层·只读实法域）
+layer: positive
+pack_ref: production_hu
+legal_nature: positive_law     # 只读实法域·零批红写口
+level: 法律
+disciplines:
+  - 零伪造：条文逐字取官方正源（国家法律法规数据库/部委官方页），件件标来源 URL+文号+生效日
+  - 只读底线：本层为 house 自订层批红之地板，任何批红不得低于本层现行条文
+  - 装载形制：承 tax_cn codes 层件形制（pack_ref/law/level/articles: no/text/sub）
+
+items_manifest:
+  - law: 中华人民共和国安全生产法
+    file: （候装 v0.3.0）
+    status: current
+    source_status: pending
+  - law: 中华人民共和国会计法
+    file: （候装 v0.3.0）
+    status: current
+    source_status: pending

@@ -1,0 +1,40 @@
+# 法源包清单 · production_hu（生产法域·两层法性混合包）
+pack: production_hu
+version: 0.1.0
+pack_date: 2026-12-31
+legal_nature: hybrid           # 两层法性混合：positive 层只读实法 + house 层自订可批红
+depends_on: common             # 依赖底座（凭据层 schema+工序卡形制）
+uninstall: 整目录移除+装载方账册留痕一行（append-only，账不删货撤走）
+
+layers:
+  positive: 外切入层·只读实法域（生产域法律·零批红写口，任何主体含装载方均无立改权）
+  house: 自订层·批红写口（装载方自建法件·批红器物三动作·地板约束见下）
+
+floor_constraint:              # 地板约束：自订层批红不得低于外切入层只读底线
+  rule: house 层法件不得与 positive 层现行条文抵触；抵触即无效，以 positive 层为准
+
+positive_manifest:
+  - law: 中华人民共和国安全生产法
+    file: （候装 v0.3.0）
+    status: current
+    source_status: pending     # 书目行先立·正文候次轮逐字正源装载（零伪造）
+  - law: 中华人民共和国会计法
+    file: （候装 v0.3.0）
+    status: current
+    source_status: pending     # 书目行先立·正文候次轮逐字正源装载（零伪造）
+
+house_manifest:
+  - item: 法件模板（条款号/生效日/状态字段空）
+    file: house/fajian_muban.yaml
+    status: active
+  - item: 引导示例（示例非条文）
+    file: house/yindao_shili.yaml
+    status: active
+  - item: 批红器物说明（三动作）
+    file: house/pihong_qiju.yaml
+    status: active
+
+disciplines:
+  - 零伪造：positive 层条文逐字取官方正源，件件标来源 URL+文号+生效日；house 层件件标批红依据与状态
+  - 私产隔离：house 层为装载方私产，永不出公开区（出门闸私产隔离扫描在案）
+  - append-only：positive 层废止不删行；house 层改废留批红痕

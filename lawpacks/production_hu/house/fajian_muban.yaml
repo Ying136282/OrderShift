@@ -1,0 +1,19 @@
+# 法件模板 · production_hu/house（自订层空模板）
+# 用法：复制本件为 house/<件名>.yaml，填空字段后经批红器物三动作生效
+# 铁律：本层为装载方自订法件·件件须与 positive 层现行条文不抵触（地板约束）
+template: house_fajian
+pack_ref: production_hu
+layer: house
+
+fajian:
+  title: （法件名·填空）
+  articles:                     # 条款区·逐条立目
+    - no: 第（　）条            # 条款号·填空
+      text: （条款正文·填空）
+      effective_on: （生效日·填空·格式 YYYY-MM-DD）
+      status: （状态·填空：draft/active/repealed）
+      pihong_ref: （批红凭据号·填空·生效后回填）
+  floor_check:                  # 地板校验区·批红前必填
+    against_law: （所涉 positive 层法律名·填空）
+    against_articles: （所涉条款号引注·填空）
+    conclusion: （不抵触结论·填空）

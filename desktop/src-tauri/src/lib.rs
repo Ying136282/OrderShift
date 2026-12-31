@@ -15,7 +15,10 @@ pub fn run() {
             list_models,
             world_status,
             world_read,
-            world_apply_rule
+            world_apply_rule,
+            lawpack_mount,
+            lawpack_unmount,
+            lawpack_status
         ])
         .setup(|_app| {
             let _ = ensure_world(); // 首启动自建：无用户世界→默认三件落 world\ 为初稿
@@ -409,6 +412,103 @@ fn _leg_log(dir: &std::path::Path, ts: &str, action: &str, rule_id: &str, text: 
         .create(true).append(true)
         .open(dir.join("立法流水.jsonl")).map_err(|e| e.to_string())?;
     writeln!(f, "{}", rec).map_err(|e| e.to_string())
+}
+
+/* ---------- 法源包装载口 v0.2（GD-2026-12-31-09 · 最小实现）----------
+   装载=整包复制入 world\lawpacks\<pack>\（实法域只读挂载·本口零写口）+账册留痕一行；
+   卸载=整目录移除+留痕一行（append-only 账不删货撤走）。
+   纪律：包名白名单形检（字母/数字/下划线/连字符）外当场拒绝；包形检（缺 pack.yaml 拒收）；
+   在册包重复装载拒绝（先卸载再装载）；流水走 lawpack流水.jsonl（append-only）。 */
+
+fn _pack_log(dir: &std::path::Path, ts: &str, action: &str, pack: &str, version: &str, outcome: &str) -> Result<(), String> {
+    use std::io::Write;
+    let rec = serde_json::json!({"ts": ts, "action": action, "pack": pack, "version": version, "outcome": outcome});
+    let mut f = std::fs::OpenOptions::new()
+        .create(true).append(true)
+        .open(dir.join("lawpack流水.jsonl")).map_err(|e| e.to_string())?;
+    writeln!(f, "{}", rec).map_err(|e| e.to_string())
+}
+
+fn _copy_dir(src: &std::path::Path, dst: &std::path::Path) -> Result<(), String> {
+    std::fs::create_dir_all(dst).map_err(|e| format!("目录创建失败（{}）：{}", dst.display(), e))?;
+    for e in std::fs::read_dir(src).map_err(|e| e.to_string())?.flatten() {
+        let t = dst.join(e.file_name());
+        if e.file_type().map_err(|e| e.to_string())?.is_dir() {
+            _copy_dir(&e.path(), &t)?;
+        } else {
+            let name = e.file_name();
+            std::fs::copy(e.path(), &t)
+                .map_err(|err| format!("复制失败（{}）：{}", name.to_string_lossy(), err))?;
+        }
+    }
+    Ok(())
+}
+
+fn _pack_ok_name(pack: &str) -> bool {
+    !pack.is_empty() && pack != "." && pack != ".."
+        && pack.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+}
+
+/// 法源包装载：整包复制入 world\lawpacks\<pack>\（实法域只读挂载）+账册留痕一行
+#[tauri::command]
+fn lawpack_mount(src_dir: String, ts: String) -> Result<String, String> {
+    let dir = ensure_world()?;
+    let src = std::path::PathBuf::from(src_dir.trim());
+    let mf = src.join("pack.yaml");
+    if !mf.exists() { return Err("源目录缺 pack.yaml（非法包形·闸门当场拒绝）".into()); }
+    let raw = std::fs::read_to_string(&mf).map_err(|e| e.to_string())?;
+    let v: serde_yaml::Value = serde_yaml::from_str(&raw).map_err(|e| format!("pack.yaml 解析失败：{}", e))?;
+    let pack = v.get("pack").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let version = v.get("version").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    if !_pack_ok_name(&pack) {
+        let msg = format!("非法包名「{}」（白名单形制外·当场拒绝）", pack);
+        let _ = _pack_log(&dir, &ts, "装载", &pack, &version, &format!("拒绝·{}", msg));
+        return Err(msg);
+    }
+    let dst = dir.join("lawpacks").join(&pack);
+    if dst.exists() {
+        let msg = format!("包「{}」已在册（先卸载再装载）", pack);
+        let _ = _pack_log(&dir, &ts, "装载", &pack, &version, &format!("拒绝·{}", msg));
+        return Err(msg);
+    }
+    _copy_dir(&src, &dst)?;
+    let _ = _pack_log(&dir, &ts, "装载", &pack, &version, &format!("落盘 {}", dst.display()));
+    Ok(format!("包「{}」v{} 装载在册（{}）", pack, version, dst.display()))
+}
+
+/// 法源包卸载：整目录移除+账册留痕一行（append-only·账不删货撤走）
+#[tauri::command]
+fn lawpack_unmount(pack: String, ts: String) -> Result<String, String> {
+    let dir = ensure_world()?;
+    if !_pack_ok_name(&pack) {
+        let msg = format!("非法包名「{}」（白名单形制外·当场拒绝）", pack);
+        let _ = _pack_log(&dir, &ts, "卸载", &pack, "", &format!("拒绝·{}", msg));
+        return Err(msg);
+    }
+    let dst = dir.join("lawpacks").join(&pack);
+    if !dst.exists() { return Err(format!("包「{}」不在册（无货可撤）", pack)); }
+    std::fs::remove_dir_all(&dst).map_err(|e| e.to_string())?;
+    let _ = _pack_log(&dir, &ts, "卸载", &pack, "", "整目录移除·账留痕一行（货撤走账不删）");
+    Ok(format!("包「{}」卸载出册（账册留痕在案）", pack))
+}
+
+/// 在册法源包列表（world\lawpacks\ 目录投影·零写口）
+#[tauri::command]
+fn lawpack_status() -> Result<Vec<String>, String> {
+    let dir = ensure_world()?;
+    let lp = dir.join("lawpacks");
+    let mut packs: Vec<String> = vec![];
+    if lp.exists() {
+        if let Ok(rd) = std::fs::read_dir(&lp) {
+            for e in rd.flatten() {
+                if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                    packs.push(e.file_name().to_string_lossy().into_owned());
+                }
+            }
+        }
+    }
+    packs.sort();
+    Ok(packs)
 }
 
 /* ---------- 服务钥托管 v0.4（G-ref 件5 · 只加段 · 承 K17 save_api_key 同款通道 · 独立 key 名）----------

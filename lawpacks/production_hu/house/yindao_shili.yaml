@@ -1,0 +1,20 @@
+# 引导示例 · production_hu/house（示例件·非条文）
+# 【示例非条文】本件仅示 house 自订层法件形制与批红路径，不构成任何现行条款
+# 任何人不得将本件内容当作现行法源引用；正法域引用一律以 positive 层为准
+template_ref: house_fajian
+pack_ref: production_hu
+layer: house
+is_example: true               # 示例标·真源闸据此排除本件
+
+fajian:
+  title: 【示例】内务盘点频率法件
+  articles:
+    - no: 第一条
+      text: 本示例法件约定：装载方内务盘点每月一回，盘点记录落账册留痕。
+      effective_on: （示例未生效·此字段空）
+      status: draft
+      pihong_ref: （未批红·此字段空）
+  floor_check:
+    against_law: （示例未填·批红前须指向 positive 层所涉法律）
+    against_articles: （示例未填）
+    conclusion: （示例未填）

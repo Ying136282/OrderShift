@@ -1,0 +1,18 @@
+# 批红器物说明 · production_hu/house（自订层生效三动作）
+# house 自订层法件从草稿到生效，须走批红器物三动作·缺一不生效
+qiju: house_pihong
+pack_ref: production_hu
+layer: house
+
+actions:
+  - action: 一·批红定性
+    detail: 装载方主体对法件草稿作出批红决定（批准/驳回/缓议），决定落批红凭据（凭据号+日期+主体标识）
+  - action: 二·地板校验
+    detail: 批红前须过地板约束——法件与 positive 外切入层现行条文逐条比对，作出不抵触结论并落 floor_check 区；抵触即驳回
+  - action: 三·落正留痕
+    detail: 批红通过后法件 status 置 active、回填 pihong_ref，账册留痕一行（append-only）；改废同走三动作·留批红痕不删行
+
+guard:
+  - 三动作缺一不生效
+  - 示例件（is_example: true）不进批红链·真源闸排除
+  - house 层永不出公开区（私产隔离）
