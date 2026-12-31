@@ -1,6 +1,6 @@
 # 法源包清单 · tax_cn（中国税法·只读实法域）
 pack: tax_cn
-version: 0.4.0
+version: 0.5.0
 pack_date: 2026-12-31
 legal_nature: positive_law    # 只读实法域——零批红写口，任何主体（含装载方）均无立改权
 depends_on: common            # 依赖底座（凭据层 schema+工序卡形制）
@@ -36,6 +36,10 @@ rules_manifest:                # 层3 实施细则（行政法规·逐字纪律�
     file: rules/zhengguanshishishi_2002.yaml
     status: current
     source_status: verbatim   # 逐字正源已装载（xzfg.moj.gov.cn 官方页 LawID=602 现行版 113 条·机验逐条全同在案）
+  - rule: 中华人民共和国增值税法实施条例
+    file: rules/zengzhishifa_shishitiaoli_2025.yaml
+    status: current
+    source_status: verbatim   # 国务院令第826号·2026-01-01 施行·逐字正源 2026-12-31·机验 54/54 全同
 
 notices_manifest:              # 层4 公告（部门规范性文件·带文号+生效日+现行有效标）
   - notice: 关于增值税法施行后增值税优惠政策衔接事项的公告

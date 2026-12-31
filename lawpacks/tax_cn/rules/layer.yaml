@@ -14,3 +14,8 @@ items_manifest:
     status: current
     source_status: verbatim   # 逐字正源已装载（xzfg.moj.gov.cn 官方页 LawID=602 现行版 113 条·机验逐条全同在案）
     source_url: https://xzfg.moj.gov.cn/front/law/detail?LawID=602
+  - rule: 中华人民共和国增值税法实施条例
+    file: rules/zengzhishifa_shishitiaoli_2025.yaml
+    status: current
+    source_status: verbatim   # 逐字正源已装载（fgk.chinatax.gov.cn 官方页 国务院令第826号 54 条·机验 54/54 全同在案）
+    source_url: https://fgk.chinatax.gov.cn/zcfgk/c100010/c5246349/content.html
