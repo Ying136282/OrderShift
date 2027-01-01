@@ -83,6 +83,20 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .sv-slot .sd{font-size:11px;color:var(--tx2);margin-top:2px;line-height:1.6}
 .sv-slot .sr{font-size:10px;color:var(--tx3);margin-top:2px;word-break:break-all}
 .sv-slot .empty{color:var(--tx3)}
+/* 增值服务面（P-2027-01-01-10 条例落地 · 只加段） */
+.biz-banner{display:none;border:1px solid rgba(201,138,42,.5);background:rgba(201,138,42,.08);border-radius:8px;padding:10px 14px;margin-bottom:14px;max-width:640px}
+.biz-banner .bt{font-size:12px;font-weight:700;color:var(--amber);margin-bottom:4px}
+.biz-banner .bd{font-size:11px;color:var(--tx2);line-height:1.7}
+.svc-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:8px 12px;margin-bottom:8px;max-width:520px}
+.svc-row.on{border-color:rgba(30,165,108,.5)}
+.svc-row .sn{font-size:12px;font-weight:700;color:var(--tx)}
+.svc-row .sp{font-size:10px;color:var(--amber);border:1px solid rgba(201,138,42,.5);border-radius:10px;padding:1px 8px;white-space:nowrap}
+.svc-row .sd{font-size:11px;color:var(--tx3);flex:1}
+.qm{cursor:help;color:var(--tx3);font-size:11px;border:1px solid var(--line);border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pay-grid{display:flex;gap:8px;flex-wrap:wrap;max-width:560px}
+.pay-card{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:10px 14px;text-align:center;min-width:130px}
+.pay-card .pt{font-size:14px;font-weight:700;color:var(--blue)}
+.pay-card .pp{font-size:10px;color:var(--tx3);margin-top:2px}
 </style>
 <script>
 /* ── 深浅主题早挂（G-ref-01 件2 · 只加段 · 零写口）：ck19.theme 手动记忆 > 外观册 os_appearance.theme > 系统 prefers-color-scheme ── */
@@ -106,6 +120,13 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
     <div class="navitem" data-book="lawpack"><span class="no">⑦</span>法源册</div>
   </div>
   <div id="content">
+
+    <!-- ── 未入户籍降级横幅（P-2027-01-01-10 · 只加段 · 显隐由 settings.js P1 段控制 · 演练态零 fetch）── -->
+    <div class="biz-banner" id="bizBanner">
+      <div class="bt">△ 尚未入户籍 · 当前为只读演示态</div>
+      <div class="bd">不是装了客户端就能连公署——入籍三步：① 到公署人页注册（推广期敞开 · 领 world_key，明文只现一次）→ ② 回「服务册」粘贴 world_key 开通通道 → ③ 在「身份册」署家主名与世界名。已入籍则本横幅自动消失。法源装载与本地工具不受影响，随时可用。</div>
+      <div style="margin-top:8px"><button class="btn primary" id="bizGoRegister">去身份册署名 →</button></div>
+    </div>
 
     <div class="book on" id="book-llm">
       <h2>LLM 册</h2>
@@ -149,6 +170,17 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
         <button class="btn" id="btnTestLlm">连接测试</button>
         <span class="status" id="llmStatus"></span>
       </div>
+      <!-- ── 家耗点计费区（P-2027-01-01-10 条例落地 · 只加段 · 演练态·零写口 · 定价口径册高毛利修正行 2027-01-02）── -->
+      <div class="sec">
+        <div class="sec-t">家耗点 · 计费与充值（先充后用 · 不垫付）<span class="qm" title="调用增值服务按次扣点：1 点=1 千 token。挂牌 28 元/千点，推广期活动价 14 元/千点（五折）。影子轻档半价、零模型调用不记耗。余额真值以公署台账为准。">?</span></div>
+        <div class="hint">当前余额：<b id="balValue" style="color:var(--tx)">0 点</b> · 活动价 <b style="color:var(--amber)">14 元/千点</b>（五折 · 挂牌 28 元/千点）</div>
+        <div class="pay-grid" style="margin-top:8px">
+          <div class="pay-card"><div class="pt">¥19</div><div class="pp">≈1,357 点（活动价折算）</div></div>
+          <div class="pay-card"><div class="pt">¥99</div><div class="pp">≈7,071 点（活动价折算）</div></div>
+          <div class="pay-card"><div class="pt">¥299</div><div class="pp">≈21,357 点（活动价折算）</div></div>
+        </div>
+        <div style="margin-top:8px"><button class="btn primary" id="btnPayGuide">充值（引导卡）</button><span class="hint" style="display:inline;margin-left:8px">演示态：真支付通道候充值接线单（起步期收款码+手动入账）</span></div>
+      </div>
     </div>
 
     <div class="book" id="book-identity">
@@ -160,6 +192,11 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
         <label>世界名</label>
         <input type="text" id="worldName" placeholder="世界名">
         <div style="margin-top:10px"><button class="btn primary" id="btnSaveIdentity">保存身份册</button><span class="status" id="idStatus"></span></div>
+      </div>
+      <!-- ── 增值服务 · 谱系认证行（P-2027-01-01-10 · 只加段 · 候挂牌）── -->
+      <div class="sec">
+        <div class="sec-t">增值服务 · 吏部</div>
+        <div class="svc-row"><span class="toggle"><input type="checkbox" data-vas="lineage" data-vas-name="谱系认证"><span class="tslider"></span></span><span class="sn">谱系认证</span><span class="sp">候挂牌</span><span class="sd">核验世界实绩（对账流水/出证记录），授「已验谱系」标</span><span class="qm" title="认证收取的是审核背书劳动，名位爵誉本身永不售卖（不动线②）。">?</span></div>
       </div>
     </div>
 
@@ -195,6 +232,11 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
         </label>
         <div style="margin-top:12px"><button class="btn primary" id="btnSaveData">保存数据册</button><span class="status" id="daStatus"></span></div>
       </div>
+      <!-- ── 增值服务 · 对账出证行（P-2027-01-01-10 · 只加段 · 候挂牌）── -->
+      <div class="sec">
+        <div class="sec-t">增值服务 · 信任</div>
+        <div class="svc-row"><span class="toggle"><input type="checkbox" data-vas="cert_report" data-vas-name="对账出证"><span class="tslider"></span></span><span class="sn">对账出证报告</span><span class="sp">按件</span><span class="sd">链路守恒对账/盘点探针自动出证，按件下载</span><span class="qm" title="探针自动生成、按件售卖；报告真值以公署台账为准，候挂牌。">?</span></div>
+      </div>
     </div>
 
     <div class="book" id="book-law">
@@ -219,6 +261,13 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 缺件即停：法源不齐不开工</div>
       </div>
       <div class="law-lock">🔒 本区只读 · 零编辑口（硬约束不开 UI 口）</div>
+      <!-- ── 增值服务勾选区 · 礼部（P-2027-01-01-10 · 只加段 · 演练态）── -->
+      <div class="sec">
+        <div class="sec-t">增值服务 · 礼部（按次扣点）</div>
+        <div class="svc-row"><span class="toggle"><input type="checkbox" data-vas="law_query" data-vas-name="法源检索"><span class="tslider"></span></span><span class="sn">法源检索</span><span class="sp">按次</span><span class="sd">按条检索在册法源，带文号与时效标注</span><span class="qm" title="调用一次扣一点，不用不扣。">?</span></div>
+        <div class="svc-row"><span class="toggle"><input type="checkbox" data-vas="precedent_query" data-vas-name="判例查询"><span class="tslider"></span></span><span class="sn">判例查询</span><span class="sp">按次</span><span class="sd">检索治理判例与勘误先例，带案号凭据</span><span class="qm" title="调用一次扣一点，不用不扣。">?</span></div>
+        <div class="hint">勾选=开通（演练态确认卡）；真值以公署台账为准，候服务端对账挂链。</div>
+      </div>
     </div>
 
     <!-- ── ⑥ 服务册（G-ref-05 件3 · 只加段 · 既有册零触碰 · 零写口）──
@@ -268,6 +317,11 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
         <div class="hint">整包复制（含包内全部层与附件件）；包名以 pack.yaml 的 pack 字段为准，白名单形制外当场拒绝。</div>
         <div style="margin-top:8px"><button class="btn primary" id="btnLpMount">装载入册</button><span class="status" id="lpMountStatus"></span></div>
       </div>
+      <!-- ── 法源勘变更新订阅行（P-2027-01-01-10 · 只加段 · 候挂牌）── -->
+      <div class="sec">
+        <div class="sec-t">法源勘变更新订阅<span class="qm" title="订阅后新公告/废止清单勘变入包时更新本地在册包（版本对账提示）。按订阅期计费，候挂牌——本行勾选为演练态记录。">?</span></div>
+        <div class="svc-row"><span class="toggle"><input type="checkbox" data-vas="lawpack_sub" data-vas-name="勘变更新订阅"><span class="tslider"></span></span><span class="sn">tax_cn 勘变更新</span><span class="sp">候挂牌</span><span class="sd">新公告与废止清单勘变入包时的更新服务</span></div>
+      </div>
     </div>
 
   </div>
@@ -275,7 +329,8 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 <div id="footer">
   <span class="ver" id="verText">OrderShift v0.4.3</span>
   <a id="checkUpdate" target="_blank" rel="noopener" href="https://github.com/Ying136282/OrderShift/releases/latest">检查更新</a>
-  <span>软件免费开源 · 建账服务收费</span>
+  <a target="_blank" rel="noopener" href="https://github.com/sponsors/Ying136282">♡ 赞助开发</a>
+  <span>软件免费开源 · 增值服务收费（P-2027-01-01-10）</span>
 </div>
 <script src="settings.js"></script>
 <script id="theme-j1">

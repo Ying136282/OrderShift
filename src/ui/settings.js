@@ -332,5 +332,47 @@ $id('btnLpMount').addEventListener('click', function(){
     .then(function(msg){ setStatus(st,'ok','✓ ' + msg); $id('lpSrc').value=''; loadLawpacks(); })
     .catch(function(e){ setStatus(st,'err','✗ ' + e); });
 });
+
+/* ── P1 增值服务面（P-2027-01-01-10 条例落地 · 只加段 · 既有逻辑段零触碰）──
+   三件：①未入户籍降级横幅+引导 ②LLM册家耗点计费区（定价口径册高毛利修正行 2027-01-02：挂牌28/活动14）③各册服务勾选区
+   纪律：演练态如实标注（余额/勾选均本机记录·真值候服务端对账挂链）；零 fetch 零写口；涉钥零明文零日志；商品描述零「保证更新」字样（条例第六条）。 */
+(function(){
+'use strict';
+var $p = function(id){ return document.getElementById(id); };
+var PRICE_LIST = 28, PRICE_ACT = 14;  /* 元/千点 · 定价口径册高毛利修正行 */
+function nowStr(){ var d=new Date(); function p(n){ return (n<10?'0':'')+n; } return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+
+/* ① 注册态检测与降级横幅（有 world_key 且有世界名即视为已入籍） */
+function regState(){ try{ var s=JSON.parse(localStorage.getItem('os_service')||'{}'); var i=JSON.parse(localStorage.getItem('os_identity')||'{}'); return !!(s.wkTail && i.worldName); }catch(e){ return false; } }
+function banner(){ var b=$p('bizBanner'); if(!b) return; b.style.display = regState() ? 'none' : 'block'; }
+var goReg = $p('bizGoRegister');
+if (goReg) goReg.addEventListener('click', function(){ var n=document.querySelector('.navitem[data-book=identity]'); if(n) n.click(); });
+banner();
+
+/* ③ 各册服务勾选（演练态确认卡 · os_vas 本机记录） */
+function vas(){ try{ return JSON.parse(localStorage.getItem('os_vas')||'{}'); }catch(e){ return {}; } }
+function saveVas(v){ localStorage.setItem('os_vas', JSON.stringify(v)); }
+function rowMark(t,on){ var r=t.closest('.svc-row'); if(r) r.classList.toggle('on', on); }
+document.querySelectorAll('[data-vas]').forEach(function(t){
+  var k=t.getAttribute('data-vas');
+  var on0 = !!(vas()[k]); t.checked = on0; rowMark(t, on0);
+  t.addEventListener('change', function(){
+    var v = vas();
+    if (t.checked){
+      var msg='〔开通增值服务 · 演练态确认卡〕\n服务：'+(t.getAttribute('data-vas-name')||k)+'\n计费：按次扣家耗点（当前活动价 '+PRICE_ACT+' 元/千点 · 挂牌 '+PRICE_LIST+' 元/千点）\n纪律：调用一次扣一次 · 不用不扣 · 先充后用\n\n⚠ 演练态：勾选仅本机记录，真值以公署台账为准（候服务端对账挂链）。\n\n确认开通？';
+      if (!window.confirm(msg)){ t.checked=false; return; }
+      v[k]={on:true,ts:nowStr()}; saveVas(v); rowMark(t,true);
+    } else { delete v[k]; saveVas(v); rowMark(t,false); }
+  });
+});
+
+/* ② LLM册余额显示与充值引导卡（零写口 · 不发起任何扣款） */
+var balEl=$p('balValue');
+if (balEl){ var b=vas().balance; balEl.textContent=(typeof b==='number'?b:0)+' 点（演示态 · 真值以公署台账为准）'; }
+var btnPay=$p('btnPayGuide');
+if (btnPay) btnPay.addEventListener('click', function(){
+  window.confirm('〔充值引导 · 演练态〕\n定价口径（定价口径册·高毛利修正行 2027-01-02）：\n· 挂牌 '+PRICE_LIST+' 元/千点 · 推广期活动价 '+PRICE_ACT+' 元/千点（五折）\n· 充值包三档 ¥19 / ¥99 / ¥299（点数=金额÷充值时点适用单价：活动期 ¥19≈'+Math.round(19/PRICE_ACT*1000)+' 点）\n· 先充后用 · 不垫付 · 赠额度用尽转只读（不停摆不销户）\n\n当前为演示态：真支付通道候充值接线单（起步期收款码+手动入账），本卡不发起任何扣款。');
+});
+})();
 })();
 })();
