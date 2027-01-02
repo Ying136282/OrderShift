@@ -170,25 +170,40 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
         <button class="btn" id="btnTestLlm">连接测试</button>
         <span class="status" id="llmStatus"></span>
       </div>
-      <!-- ── 家耗点计费区（P-2027-01-01-10 条例落地 · 只加段 · 演练态·零写口 · 定价口径册高毛利修正行 2027-01-02）── -->
+      <!-- ── 家耗点计费区（P-2027-01-01-10 条例落地 · 只加段 · v0.4.5 转半实态：收款码+提交凭证+余额真值 · 定价口径册高毛利修正行 2027-01-02）── -->
       <div class="sec">
-        <div class="sec-t">家耗点 · 计费与充值（先充后用 · 不垫付）<span class="qm" title="调用增值服务按次扣点：1 点=1 千 token。挂牌 28 元/千点，推广期活动价 14 元/千点（五折）。影子轻档半价、零模型调用不记耗。余额真值以公署台账为准。">?</span></div>
-        <div class="hint">当前余额：<b id="balValue" style="color:var(--tx)">0 点</b> · 活动价 <b style="color:var(--amber)">14 元/千点</b>（五折 · 挂牌 28 元/千点）</div>
-        <div class="pay-grid" style="margin-top:8px">
-          <div class="pay-card"><div class="pt">¥19</div><div class="pp">≈1,357 点（活动价折算）</div></div>
-          <div class="pay-card"><div class="pt">¥99</div><div class="pp">≈7,071 点（活动价折算）</div></div>
-          <div class="pay-card"><div class="pt">¥299</div><div class="pp">≈21,357 点（活动价折算）</div></div>
+        <div class="sec-t">家耗点 · 计费与充值（先充后用 · 不垫付）<span class="qm" title="调用增值服务按次扣点：1 点=1 千 token。挂牌 28 元/千点，推广期活动价 14 元/千点（五折）。影子轻档半价、零模型调用不记耗。余额真值接公署台账 /api/recharge/status。">?</span></div>
+        <div class="hint">当前余额：<b id="balValue" style="color:var(--tx)">0 点</b> · 活动价 <b style="color:var(--amber)">14 元/千点</b>（五折 · 挂牌 28 元/千点）· <span id="balState" style="color:var(--tx3)">演示态（真值候公署接线）</span></div>
+        <div style="margin-top:8px"><button class="btn primary" id="btnPayGuide">充值（引导卡）</button><span class="hint" style="display:inline;margin-left:8px">起步期：收款码+手动入账——转账后提交单号，家主核账点数入袋</span></div>
+        <div id="payPanel" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--line,#333);border-radius:8px">
+          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+            <img id="qrImg" src="" alt="收款码" style="width:170px;height:170px;border-radius:8px;background:#fff" title="收款码（公署下发 · 不入仓）">
+            <div style="flex:1;min-width:220px">
+              <div style="display:flex;gap:8px;margin-bottom:8px">
+                <button class="btn tier-btn" data-tier="19">¥19 ≈1,357 点</button>
+                <button class="btn tier-btn" data-tier="99">¥99 ≈7,071 点</button>
+                <button class="btn tier-btn" data-tier="299">¥299 ≈21,357 点</button>
+              </div>
+              <div class="hint">已选档：<b id="tierSel">19</b> 元——扫码转账同额，记下转账单号。</div>
+              <label style="display:block;margin-top:8px">world_key（本机托管读取 · 桌面壳；浏览器页可粘贴·不落盘）</label>
+              <input type="password" id="rcWk" placeholder="留空=用本机托管的 world_key">
+              <label style="display:block;margin-top:8px">转账单号</label>
+              <input type="text" id="rcOrder" placeholder="支付平台转账单号">
+              <div style="margin-top:8px"><button class="btn primary" id="btnRcSubmit">提交充值凭证</button><span class="status" id="rcStatus"></span></div>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:8px" id="rcRecords">充值记录：候查询</div>
         </div>
-        <div style="margin-top:8px"><button class="btn primary" id="btnPayGuide">充值（引导卡）</button><span class="hint" style="display:inline;margin-left:8px">演示态：真支付通道候充值接线单（起步期收款码+手动入账）</span></div>
       </div>
-      <!-- ── 公署引擎灰置预设（P1 三小补① · 只加段 · v0.4.5 激活预留 · 真址不进仓：端口路径预填·真址候激活下发）── -->
+      <!-- ── 公署引擎预设（P1 三小补① 灰置转正 · P15-W5 · 真址不进仓：真址由公署人页开通引导下发，落本机 os_llm 引擎配置）── -->
       <div class="sec">
-        <div class="sec-t">公署引擎 · 即将开通（灰置 · v0.4.5 激活预留）</div>
-        <label>接口地址（Base URL）</label>
-        <input type="text" value="http://公署地址:5234/v1" disabled>
+        <div class="sec-t">公署引擎（v0.4.5 转正 · 点数池按次扣）</div>
+        <label>引擎真址（Base URL · 从公署人页「开通引导」复制 · 不进仓不硬编码）</label>
+        <input type="text" id="engineBase" placeholder="http://…:PORT（公署人页「开通引导」下发·复制粘贴）">
         <label>API Key</label>
-        <input type="text" value="world_key（入谱领取 · 明文只现一次 · 此处不填钥值）" disabled>
-        <div class="hint">公署引擎走点数池（先充后用 · 按次扣），与上方 BYO 直连并存互不影响。真址候激活时随开通引导下发（开源仓不预置真址）；本区灰置只读，激活前不可保存、不可测试。</div>
+        <input type="text" value="world_key（入谱领取 · 已走服务册托管口 · 此处不填钥值）" disabled>
+        <div style="margin-top:8px"><button class="btn" id="btnEngineSave">保存引擎预设</button> <button class="btn" id="btnEngineTest">连通测试</button><span class="status" id="engineStatus"></span></div>
+        <div class="hint">公署引擎走点数池（先充后用 · 按次扣 · 1点=1千token · 影子轻档半价），与上方 BYO 直连并存互不影响。测试走公署余额投影（零模型调用不记耗）。真址只落本机配置，候下次发版接入驾驶舱议长席。</div>
       </div>
       <!-- ── BYO 用量台账（P1 三小补③ · 只加段 · 本机电表 · 数据仅存本机）── -->
       <div class="sec">
@@ -343,7 +358,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 <div id="footer">
-  <span class="ver" id="verText">OrderShift v0.4.4</span>
+  <span class="ver" id="verText">OrderShift v0.4.5</span>
   <a id="checkUpdate" target="_blank" rel="noopener" href="https://github.com/Ying136282/OrderShift/releases/latest">检查更新</a>
   <a target="_blank" rel="noopener" href="https://github.com/sponsors/Ying136282">♡ 赞助开发</a>
   <span>软件免费开源 · 增值服务收费（P-2027-01-01-10）</span>

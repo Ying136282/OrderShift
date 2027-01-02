@@ -1,4 +1,4 @@
-// OrderShift 桌面壳库入口（v0.4.4）：装载 src/ui 静态界面 + LLM 连通命令 + 世界数据层（立法生效口）+ 服务钥托管（world_key 独立 key 名·v0.4 加段）
+// OrderShift 桌面壳库入口（v0.4.5）：装载 src/ui 静态界面 + LLM 连通命令 + 世界数据层（立法生效口）+ 服务钥托管（world_key 独立 key 名·v0.4 加段）+ 公署接线（get_world_key/os_call · P15-W3/W5 只加段）
 // 涉钥纪律：API Key 零明文零日志零上传——凭据管理器优先，DPAPI 加密文件回退；界面只显尾四位
 // 对话纪律：对话内容仅进内存不上台账（v0.2 口径家主已裁）
 use serde::{Deserialize, Serialize};
@@ -10,6 +10,8 @@ pub fn run() {
             save_api_key,
             save_world_key,
             delete_world_key,
+            get_world_key,
+            os_call,
             test_llm,
             llm_chat,
             list_models,
@@ -572,4 +574,63 @@ fn save_world_key(key: String) -> Result<String, String> {
 fn delete_world_key() -> Result<String, String> {
     let removed = delete_world_key_local()?;
     Ok(if removed { "本机 world_key 已吊销（服务器侧吊销走公署台）".into() } else { "本机无 world_key（零动作）".into() })
+}
+
+/* ---------- 公署接线 v0.4.5（P15-W3/W5 · 只加段）----------
+   get_world_key：本机托管层读回 world_key（明文仅内存直传公署 · 零日志零落盘零显示）——
+   充值提交/引擎鉴权用；真址零进仓（os_engine 落本机 localStorage，由公署人页下发）。
+   os_call：公署面 POST 桥（Bearer=托管 world_key）——充值三口/引擎投影统一走此口，
+   零 CORS 面 · 上游钥永不回传客户端。 */
+fn load_world_key() -> Result<Option<String>, String> {
+    if let Ok(entry) = keyring::Entry::new(KEY_SERVICE, WORLD_KEY_USER) {
+        if let Ok(pw) = entry.get_password() {
+            return Ok(Some(pw));
+        }
+    }
+    #[cfg(windows)]
+    {
+        let path = dpapi_file_world()?;
+        if path.exists() {
+            let enc = std::fs::read(path).map_err(|e| e.to_string())?;
+            let plain = dpapi_unprotect(&enc)?;
+            return Ok(Some(String::from_utf8_lossy(&plain).into_owned()));
+        }
+    }
+    Ok(None)
+}
+
+#[tauri::command]
+fn get_world_key() -> Result<String, String> {
+    match load_world_key()? {
+        Some(k) if !k.is_empty() => Ok(k),
+        _ => Err("本机未托管 world_key——请先在服务册配置口保存（入谱领取 · 明文只现一次）".into()),
+    }
+}
+
+#[tauri::command]
+fn os_call(base: String, path: String, body: Option<String>) -> Result<String, String> {
+    let url = format!("{}/{}", base.trim().trim_end_matches('/'), path.trim_start_matches('/'));
+    if !url.starts_with("http://") && !url.starts_with("https://") {
+        return Err("真址需以 http(s):// 开头".into());
+    }
+    let key = load_world_key()?.unwrap_or_default();
+    let client = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(30))
+        .build().map_err(|e| e.to_string())?;
+    let mut req = client.post(&url).header("Content-Type", "application/json");
+    if !key.is_empty() { req = req.bearer_auth(&key); }
+    if let Some(b) = body {
+        req = req.body(b);
+    } else {
+        req = req.body("{}");
+    }
+    let resp = req.send().map_err(|e| {
+        if e.is_connect() { format!("无法连接 {}（检查真址/网络）", url) }
+        else if e.is_timeout() { "请求超时（30s）".to_string() }
+        else { e.to_string() }
+    })?;
+    let status = resp.status().as_u16();
+    let text = resp.text().map_err(|e| e.to_string())?;
+    if status >= 500 { return Err(format!("公署面异常（HTTP {}）", status)); }
+    Ok(text)
 }

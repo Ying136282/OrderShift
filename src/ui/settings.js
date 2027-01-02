@@ -399,14 +399,16 @@ function meterRender(){
     per[k].tin+=(r.in||0); per[k].tout+=(r.out||0); per[k].n++; per[k].c+=c;
   });
   function yuan(x){ return '¥'+(Math.round(x*100)/100); }
+  var u = window.__OSX_USAGE || null;  /* 公署消耗账月度投影（0.4.5 双栏右栏真源 · W5 点亮） */
+  var col = function(v){ return v!==null && v!==undefined ? v : '<span style="color:var(--tx3)">— · 候接线</span>'; };
   var h='<div class="sv-slot" style="max-width:560px">'
-    + '<div class="st">本月（'+ym+'）· 双栏对照（右栏灰置 · 候 0.4.5 公署引擎激活）</div>'
+    + '<div class="st">本月（'+ym+'）· 双栏对照（右栏=公署台账投影 · 0.4.5 点亮）</div>'
     + '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px">'
     + '<tr style="color:var(--tx3)"><th style="text-align:left;font-weight:400">指标</th><th style="text-align:right;font-weight:400">BYO 本机电表</th><th style="text-align:right;font-weight:400">公署引擎</th></tr>'
-    + '<tr><td>入 token</td><td style="text-align:right">'+tin.toLocaleString()+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
-    + '<tr><td>出 token</td><td style="text-align:right">'+tout.toLocaleString()+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
-    + '<tr><td>请求数</td><td style="text-align:right">'+n+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
-    + '<tr><td>估算花费</td><td style="text-align:right;color:var(--amber)">'+yuan(cost)+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
+    + '<tr><td>入 token</td><td style="text-align:right">'+tin.toLocaleString()+'</td><td style="text-align:right">'+col(u?u.in_tokens.toLocaleString():null)+'</td></tr>'
+    + '<tr><td>出 token</td><td style="text-align:right">'+tout.toLocaleString()+'</td><td style="text-align:right">'+col(u?u.out_tokens.toLocaleString():null)+'</td></tr>'
+    + '<tr><td>请求数</td><td style="text-align:right">'+n+'</td><td style="text-align:right">'+col(u?u.requests:null)+'</td></tr>'
+    + '<tr><td>家耗点</td><td style="text-align:right;color:var(--tx3)">BYO 免扣点</td><td style="text-align:right;color:var(--amber)">'+col(u?u.points+' 点':null)+'</td></tr>'
     + '</table>';
   var keys=Object.keys(per);
   if (keys.length){
@@ -416,14 +418,132 @@ function meterRender(){
   } else {
     h+='<div class="hint" style="margin-top:6px">本月暂无记录——在驾驶舱议长席/书房席用 BYO 直连对话后自动计入。</div>';
   }
-  h+='<div class="hint" style="margin-top:6px">价目表（估算口径 · 元/百万 token，入/出）：GLM-5.3-Flash 0.8/2.8 · DeepSeek flash 2/8（入价 1–2 区间取上限）· GLM-5.3 8/28；未匹配模型按 8/28 估算。桥不回 usage 时按字符数折算——全部为估算值，非账单。</div>'
-    + '<div class="hint">公署引擎消耗不经本电表，走公署台账；候 0.4.5 激活后右栏同显成对照。</div></div>';
+  h+='<div class="hint" style="margin-top:6px">价目表（估算口径 · 元/百万 token，入/出）：GLM-5.3-Flash 0.8/2.8 · DeepSeek flash 2/8（入价 1–2 区间取上限）· GLM-5.3 8/28；未匹配模型按 8/28 估算。桥不回 usage 时按字符数折算——全部为估算值，非账单。BYO 直连自己的模型免费（不经点数池）；公署引擎走点数池，右栏=公署消耗账投影。</div></div>';
   box.innerHTML=h;
   setStatus($p('meterStatus'),'ok','✓ 台账 '+log.length+' 行（只加行 · 仅存本机）');
 }
 var btnMeter=$p('btnMeterRefresh');
 if (btnMeter) btnMeter.addEventListener('click', meterRender);
 meterRender();
+
+/* ── v0.4.5 公署接线（P15-W3/W5 · 只加段）：①引擎预设转正 ②充值半实态（收款码+提交凭证）③余额真值 ④双栏右栏点亮 ──
+   纪律：真址零进仓（真址由公署人页开通引导下发·落本机 os_engine）；world_key 走服务册托管口（桌面壳）/
+   浏览器页粘贴不落盘；提交后状态「候核账」；核账=家主亲为（公署 admin 闸·AI 零代核）。 */
+var EKEY='os_engine';
+function eng(){ try{ return JSON.parse(localStorage.getItem(EKEY)||'{}'); }catch(e){ return {}; } }
+function saveEng(v){ localStorage.setItem(EKEY, JSON.stringify(v)); }
+var hasBridge = !!(window.__TAURI__ && window.__TAURI__.core);
+function osRequest(base, path, bodyObj, wkPlain){
+  if (hasBridge){
+    return window.__TAURI__.core.invoke('os_call', { base: base, path: path, body: bodyObj?JSON.stringify(bodyObj):null });
+  }
+  var b = bodyObj||{};
+  if (wkPlain) b.world_key = wkPlain;
+  return fetch(String(base).replace(/\/+$/,'')+path, { method:'POST',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify(b) })
+    .then(function(r){ return r.json(); });
+}
+function getWk(){ return hasBridge ? window.__TAURI__.core.invoke('get_world_key') : Promise.resolve(null); }
+
+/* ① 引擎预设转正（真址落本机 · 连通测试=余额投影 · 零模型调用不记耗） */
+var engBase=$p('engineBase');
+if (engBase) engBase.value = eng().base || '';
+var btnEngSave=$p('btnEngineSave');
+if (btnEngSave) btnEngSave.addEventListener('click', function(){
+  var st=$p('engineStatus');
+  var v=(engBase.value||'').trim();
+  if (!/^https?:\/\//.test(v)){ setStatus(st,'err','✗ 真址需以 http(s):// 开头（公署人页「开通引导」下发）'); return; }
+  saveEng({ base:v.replace(/\/+$/,''), ts:nowStr() });
+  setStatus(st,'ok','✓ 引擎预设已存本机（真址不进仓）· 可连通测试');
+});
+var btnEngTest=$p('btnEngineTest');
+if (btnEngTest) btnEngTest.addEventListener('click', function(){
+  var st=$p('engineStatus');
+  var v=(engBase.value||'').trim();
+  if (!v){ setStatus(st,'err','✗ 请先填引擎真址'); return; }
+  setStatus(st,'wait','⟳ 连通测试中（余额投影）…');
+  osRequest(v,'/api/recharge/status',{})
+    .then(function(j){
+      if (j.balance!==undefined){
+        setStatus(st,'ok','✓ 在役 · '+j.world_name+' · 余额 '+j.balance+' 点 · 本月家耗 '+j.usage.points+' 点');
+        window.__OSX_USAGE=j.usage; applyBalance(j.balance); meterRender();
+      } else setStatus(st,'err','✗ '+(j.error||'投影失败'));
+    })
+    .catch(function(e){ setStatus(st,'err','✗ '+(e&&e.toString?e.toString():e)); });
+});
+
+/* ② 充值半实态：引导卡开面板 · 三档收款码（公署下发 · 不入仓）· 提交单号 → 候核账 */
+var TIER_PT={ 19:'≈1,357 点', 99:'≈7,071 点', 299:'≈21,357 点' };
+var curTier=19;
+var btnPay=$p('btnPayGuide');
+if (btnPay) btnPay.addEventListener('click', function(){
+  window.confirm('〔入谱并充值 · 合一引导〕\n一条路，一次完成：\n· 入谱：起家主名/世界名（零开户费）＋ 领 world_key（明文只现一次，公署人页领取）\n· 充值：¥19 / ¥99 / ¥299 三档，点数=金额÷充值时点适用单价（活动期 ¥19≈'+Math.round(19/PRICE_ACT*1000)+' 点）\n· 定价：挂牌 '+PRICE_LIST+' 元/千点 · 推广期活动价 '+PRICE_ACT+' 元/千点（五折）\n· 点数 0 起 · 先充后用 · 不垫付 · 零赠送；BYO 直连自己的模型免费，不经点数池\n· 公署引擎跑模型按次扣点，同一钱袋走所有增值服务；余额见底转只读提示，再充即恢复\n\n起步期流程：扫码转账 → 记单号 → 提交凭证 → 家主核账 → 点数入袋（候核账）。');
+  var pn=$p('payPanel'); if (pn) pn.style.display='block';
+  refreshQr(); applyBalance(null);
+});
+function refreshQr(){
+  var img=$p('qrImg'); if (!img) return;
+  var base=eng().base;
+  img.src = base ? base+'/qr/'+curTier : '';
+  img.onerror = function(){ img.removeAttribute('src'); };
+  img.alt = base ? '收款码 ¥'+curTier : '收款码（先在下方公署引擎区填真址·公署下发）';
+}
+document.querySelectorAll('.tier-btn').forEach(function(t){
+  t.addEventListener('click', function(){
+    document.querySelectorAll('.tier-btn').forEach(function(x){ x.style.outline=''; });
+    t.style.outline='2px solid var(--amber)';
+    curTier=+t.getAttribute('data-tier');
+    var sel=$p('tierSel'); if (sel) sel.textContent=curTier;
+    refreshQr();
+  });
+});
+var btnRc=$p('btnRcSubmit');
+if (btnRc) btnRc.addEventListener('click', function(){
+  var st=$p('rcStatus');
+  var base=eng().base;
+  if (!base){ setStatus(st,'err','✗ 请先在公署引擎区保存真址（收款码与提交口都走公署）'); return; }
+  var order=($p('rcOrder')&&$p('rcOrder').value||'').trim();
+  if (!order){ setStatus(st,'err','✗ 请填转账单号'); return; }
+  setStatus(st,'wait','⟳ 提交中…');
+  var wkP = hasBridge ? null : ($p('rcWk')&&$p('rcWk').value||'').trim();
+  if (!hasBridge && !wkP){ setStatus(st,'err','✗ 浏览器页请粘贴 world_key（不落盘·仅本次提交用）'); return; }
+  osRequest(base,'/api/recharge/submit',{tier:curTier,order_no:order},wkP)
+    .then(function(j){
+      if (j.ok){
+        setStatus(st,'ok','✓ '+j.req_id+' · 候核账 · 核账通过约入 '+j.points_if_ok+' 点');
+        if ($p('rcOrder')) $p('rcOrder').value='';
+        applyBalance(null); refreshRecords(wkP);
+      } else setStatus(st,'err','✗ '+(j.error||'提交失败'));
+    })
+    .catch(function(e){ setStatus(st,'err','✗ '+(e&&e.toString?e.toString():e)); });
+});
+
+/* ③ 余额真值（公署台账 /api/recharge/status 投影 · 替代演示态 0 点） */
+function applyBalance(bal){
+  var el=$p('balValue'); if (!el) return;
+  var stEl=$p('balState');
+  if (bal===null || bal===undefined){
+    if (stEl) stEl.textContent='真值候接线（保存引擎真址后自动拉取）';
+    return;
+  }
+  el.textContent=bal+' 点';
+  if (stEl) stEl.textContent='公署台账真值 · '+nowStr();
+}
+function refreshRecords(wkP){
+  var base=eng().base; var el=$p('rcRecords');
+  if (!base || !el){ return; }
+  osRequest(base,'/api/recharge/status',{},wkP)
+    .then(function(j){
+      if (j.balance!==undefined){
+        applyBalance(j.balance);
+        window.__OSX_USAGE=j.usage; meterRender();
+        var rows=(j.records||[]).map(function(r){ return r.req_id+' ¥'+r.tier+' · '+(r.state==='approved'?'已入袋':(r.state==='rejected'?'已驳回':'候核账')); });
+        el.textContent='充值记录：'+(rows.length?rows.join(' ｜ '):'暂无');
+      } else if (el) el.textContent='充值记录：✗ '+(j.error||'查询失败');
+    }).catch(function(e){ if (el) el.textContent='充值记录：✗ '+e; });
+}
+/* 启动即拉真值（有真址即接；桌面壳自动用托管 world_key · 浏览器页候提交时才带钥） */
+if (eng().base) refreshRecords(null);
 })();
 })();
 })();
