@@ -1550,5 +1550,38 @@ body.insertBefore(band, body.firstChild);
 window.OS_ASSEMBLY.mount(); /* 挂载后重渲染 · 公署档投影注入时即显五部卡面 */
 })();
 </script>
+<!-- ── BYO 用量电表（P1 三小补③ · 只加段 · 纯前端拦截 · 零联网零上传）──
+     包装 __TAURI__.core.invoke，llm_chat 返回时按字符折算估算 token 落本机台账（os_meter_log · 只加行 · 与设置页 LLM 册「BYO 用量台账」同键同构 ts/model/in/out）。
+     llm_chat 桥不回 usage → 一律按字符折算（est=1 估算标注）。既有调用点全为调用时全路径取 invoke（无闭包捕获），补丁前置即全覆盖。 -->
+<script id="os-meter-j1">
+(function(){
+'use strict';
+var KEY='os_meter_log';
+function rec(model, args, reply){
+  try{
+    var tin  = Math.round(JSON.stringify(args||{}).length*0.75);
+    var tout = Math.round(String(reply||'').length*0.75);
+    var d=new Date(); function p(n){ return (n<10?'0':'')+n; }
+    var ts=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+    var log=[]; try{ log=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ log=[]; }
+    log.push({ ts:ts, model:String(model||'未知'), in:tin, out:tout, est:1 });
+    localStorage.setItem(KEY, JSON.stringify(log));
+  }catch(e){}
+}
+function patch(){
+  var T=window.__TAURI__; if (!T||!T.core||!T.core.invoke||T.core.__osMetered) return false;
+  var raw=T.core.invoke.bind(T.core);
+  T.core.invoke=function(cmd, args){
+    var pr=raw(cmd, args);
+    if (cmd==='llm_chat' && pr && pr.then) pr.then(function(reply){ rec(args&&args.model, args, reply); }, function(){});
+    return pr;
+  };
+  T.core.__osMetered=true;
+  return true;
+}
+var tries=0;
+(function wait(){ if (patch()) return; if (++tries<60) setTimeout(wait, 50); })();
+})();
+</script>
 </body>
 </html>

@@ -123,9 +123,9 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 
     <!-- ── 未入户籍降级横幅（P-2027-01-01-10 · 只加段 · 显隐由 settings.js P1 段控制 · 演练态零 fetch）── -->
     <div class="biz-banner" id="bizBanner">
-      <div class="bt">△ 尚未入户籍 · 当前为只读演示态</div>
-      <div class="bd">不是装了客户端就能连公署——入籍三步：① 到公署人页注册（推广期敞开 · 领 world_key，明文只现一次）→ ② 回「服务册」粘贴 world_key 开通通道 → ③ 在「身份册」署家主名与世界名。已入籍则本横幅自动消失。法源装载与本地工具不受影响，随时可用。</div>
-      <div style="margin-top:8px"><button class="btn primary" id="bizGoRegister">去身份册署名 →</button></div>
+      <div class="bt">△ 尚未入谱 · 入谱并充值一条路</div>
+      <div class="bd">客户端免费装 · 不注册也能用 BYO 直连自己的模型（免费）。要用公署引擎只此一条路：<b>入谱并充值，一次完成</b>——起家主名/世界名（零开户费）＋ 领 world_key（明文只现一次）＋ 充值（¥19/¥99/¥299 → 点数入袋）。点数 0 起 · 先充后用：公署引擎跑模型按次扣点，同一钱袋走所有增值服务；余额见底转只读提示，再充即恢复，不停摆不销户，零赠送。已入谱则本横幅自动消失。法源装载与本地工具不受影响，随时可用。</div>
+      <div style="margin-top:8px"><button class="btn primary" id="bizGoRegister">入谱并充值 · 从身份册署名开始 →</button></div>
     </div>
 
     <div class="book on" id="book-llm">
@@ -180,6 +180,22 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
           <div class="pay-card"><div class="pt">¥299</div><div class="pp">≈21,357 点（活动价折算）</div></div>
         </div>
         <div style="margin-top:8px"><button class="btn primary" id="btnPayGuide">充值（引导卡）</button><span class="hint" style="display:inline;margin-left:8px">演示态：真支付通道候充值接线单（起步期收款码+手动入账）</span></div>
+      </div>
+      <!-- ── 公署引擎灰置预设（P1 三小补① · 只加段 · v0.4.5 激活预留 · 真址不进仓：端口路径预填·真址候激活下发）── -->
+      <div class="sec">
+        <div class="sec-t">公署引擎 · 即将开通（灰置 · v0.4.5 激活预留）</div>
+        <label>接口地址（Base URL）</label>
+        <input type="text" value="http://公署地址:5234/v1" disabled>
+        <label>API Key</label>
+        <input type="text" value="world_key（入谱领取 · 明文只现一次 · 此处不填钥值）" disabled>
+        <div class="hint">公署引擎走点数池（先充后用 · 按次扣），与上方 BYO 直连并存互不影响。真址候激活时随开通引导下发（开源仓不预置真址）；本区灰置只读，激活前不可保存、不可测试。</div>
+      </div>
+      <!-- ── BYO 用量台账（P1 三小补③ · 只加段 · 本机电表 · 数据仅存本机）── -->
+      <div class="sec">
+        <div class="sec-t">BYO 用量台账（本机电表）<span class="qm" title="纯前端拦截本机 LLM 直连响应计入台账；桥不回 usage 时按字符数折算并标注「估算」。口径：经本客户端的用量 · 数据仅存本机（localStorage · 只加行 · 零联网）。公署引擎消耗另走公署台账，此处不计。">?</span></div>
+        <div class="hint">口径：<b>经本客户端的用量 · 数据仅存本机</b>（只加行 · 不联网）。花费为按内置价目表折算的<b>估算值</b>，非账单。</div>
+        <div id="meterBox"></div>
+        <div style="margin-top:6px"><button class="btn" id="btnMeterRefresh">刷新台账</button><span class="status" id="meterStatus"></span></div>
       </div>
     </div>
 

@@ -334,7 +334,8 @@ $id('btnLpMount').addEventListener('click', function(){
 });
 
 /* ── P1 增值服务面（P-2027-01-01-10 条例落地 · 只加段 · 既有逻辑段零触碰）──
-   三件：①未入户籍降级横幅+引导 ②LLM册家耗点计费区（定价口径册高毛利修正行 2027-01-02：挂牌28/活动14）③各册服务勾选区
+   三件：①未入谱降级横幅+合一引导 ②LLM册家耗点计费区（定价口径册高毛利修正行 2027-01-02：挂牌28/活动14）③各册服务勾选区
+   三小补（P1 发版件 · 只加段）：Ⅰ 公署引擎灰置预设（0.4.5 预留·真址不进仓）Ⅱ「入谱并充值」合一引导文案 Ⅲ BYO 用量台账（本机电表·只加行）
    纪律：演练态如实标注（余额/勾选均本机记录·真值候服务端对账挂链）；零 fetch 零写口；涉钥零明文零日志；商品描述零「保证更新」字样（条例第六条）。 */
 (function(){
 'use strict';
@@ -366,13 +367,63 @@ document.querySelectorAll('[data-vas]').forEach(function(t){
   });
 });
 
-/* ② LLM册余额显示与充值引导卡（零写口 · 不发起任何扣款） */
+/* ② LLM册余额显示与充值引导卡（零写口 · 不发起任何扣款 · 「入谱并充值」合一口径） */
 var balEl=$p('balValue');
 if (balEl){ var b=vas().balance; balEl.textContent=(typeof b==='number'?b:0)+' 点（演示态 · 真值以公署台账为准）'; }
 var btnPay=$p('btnPayGuide');
 if (btnPay) btnPay.addEventListener('click', function(){
-  window.confirm('〔充值引导 · 演练态〕\n定价口径（定价口径册·高毛利修正行 2027-01-02）：\n· 挂牌 '+PRICE_LIST+' 元/千点 · 推广期活动价 '+PRICE_ACT+' 元/千点（五折）\n· 充值包三档 ¥19 / ¥99 / ¥299（点数=金额÷充值时点适用单价：活动期 ¥19≈'+Math.round(19/PRICE_ACT*1000)+' 点）\n· 先充后用 · 不垫付 · 赠额度用尽转只读（不停摆不销户）\n\n当前为演示态：真支付通道候充值接线单（起步期收款码+手动入账），本卡不发起任何扣款。');
+  window.confirm('〔入谱并充值 · 合一引导〕\n一条路，一次完成：\n· 入谱：起家主名/世界名（零开户费）＋ 领 world_key（明文只现一次）\n· 充值：¥19 / ¥99 / ¥299 三档，点数=金额÷充值时点适用单价（活动期 ¥19≈'+Math.round(19/PRICE_ACT*1000)+' 点）\n· 定价：挂牌 '+PRICE_LIST+' 元/千点 · 推广期活动价 '+PRICE_ACT+' 元/千点（五折）\n· 点数 0 起 · 先充后用 · 不垫付 · 零赠送；BYO 直连自己的模型免费，不经点数池\n· 公署引擎跑模型按次扣点，同一钱袋走所有增值服务；余额见底转只读提示，再充即恢复\n\n当前为演示态：真支付通道候充值接线单（起步期收款码+手动入账），本卡不发起任何扣款。');
 });
+
+/* Ⅲ BYO 用量台账（本机电表 · 只加行 · 数据仅存本机 · 零联网零上传） */
+var MKEY='os_meter_log';
+/* 内置价目表（元/百万 token · 入/出 · 官方页实勘口径 · 估算值非账单）· flash 规则先于通用规则 */
+var PRICEBOOK=[
+  { re:/glm[\s.\-]*5\.3[\s.\-]*flash/i, name:'GLM-5.3-Flash', pin:0.8, pout:2.8 },
+  { re:/deepseek/i,                     name:'DeepSeek flash', pin:2,   pout:8 },
+  { re:/glm/i,                          name:'GLM-5.3',        pin:8,   pout:28 }
+];
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function meterPrice(m){ for (var i=0;i<PRICEBOOK.length;i++){ if (PRICEBOOK[i].re.test(m)) return PRICEBOOK[i]; } return { name:'其他模型', pin:8, pout:28, fb:1 }; }
+function meterRender(){
+  var box=$p('meterBox'); if (!box) return;
+  var log=[]; try{ log=JSON.parse(localStorage.getItem(MKEY)||'[]'); }catch(e){ log=[]; }
+  var d=new Date(); function p2(n){ return (n<10?'0':'')+n; }
+  var ym=d.getFullYear()+'-'+p2(d.getMonth()+1);
+  var tin=0, tout=0, n=0, cost=0, per={};
+  log.forEach(function(r){
+    if ((r.ts||'').slice(0,7)!==ym) return;
+    var pr=meterPrice(r.model), c=((r.in||0)*pr.pin+(r.out||0)*pr.pout)/1e6;
+    tin+=(r.in||0); tout+=(r.out||0); n++; cost+=c;
+    var k=pr.name; per[k]=per[k]||{ tin:0, tout:0, n:0, c:0, fb:pr.fb };
+    per[k].tin+=(r.in||0); per[k].tout+=(r.out||0); per[k].n++; per[k].c+=c;
+  });
+  function yuan(x){ return '¥'+(Math.round(x*100)/100); }
+  var h='<div class="sv-slot" style="max-width:560px">'
+    + '<div class="st">本月（'+ym+'）· 双栏对照（右栏灰置 · 候 0.4.5 公署引擎激活）</div>'
+    + '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px">'
+    + '<tr style="color:var(--tx3)"><th style="text-align:left;font-weight:400">指标</th><th style="text-align:right;font-weight:400">BYO 本机电表</th><th style="text-align:right;font-weight:400">公署引擎</th></tr>'
+    + '<tr><td>入 token</td><td style="text-align:right">'+tin.toLocaleString()+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
+    + '<tr><td>出 token</td><td style="text-align:right">'+tout.toLocaleString()+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
+    + '<tr><td>请求数</td><td style="text-align:right">'+n+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
+    + '<tr><td>估算花费</td><td style="text-align:right;color:var(--amber)">'+yuan(cost)+'</td><td style="text-align:right;color:var(--tx3)">— · 0.4.5</td></tr>'
+    + '</table>';
+  var keys=Object.keys(per);
+  if (keys.length){
+    keys.forEach(function(k){ var x=per[k];
+      h+='<div class="hint">'+escHtml(k)+'（'+(x.fb?'按旗舰口径':'内置价目')+'估算）：入 '+x.tin.toLocaleString()+' · 出 '+x.tout.toLocaleString()+' · '+x.n+' 次 · '+yuan(x.c)+'</div>';
+    });
+  } else {
+    h+='<div class="hint" style="margin-top:6px">本月暂无记录——在驾驶舱议长席/书房席用 BYO 直连对话后自动计入。</div>';
+  }
+  h+='<div class="hint" style="margin-top:6px">价目表（估算口径 · 元/百万 token，入/出）：GLM-5.3-Flash 0.8/2.8 · DeepSeek flash 2/8（入价 1–2 区间取上限）· GLM-5.3 8/28；未匹配模型按 8/28 估算。桥不回 usage 时按字符数折算——全部为估算值，非账单。</div>'
+    + '<div class="hint">公署引擎消耗不经本电表，走公署台账；候 0.4.5 激活后右栏同显成对照。</div></div>';
+  box.innerHTML=h;
+  setStatus($p('meterStatus'),'ok','✓ 台账 '+log.length+' 行（只加行 · 仅存本机）');
+}
+var btnMeter=$p('btnMeterRefresh');
+if (btnMeter) btnMeter.addEventListener('click', meterRender);
+meterRender();
 })();
 })();
 })();
